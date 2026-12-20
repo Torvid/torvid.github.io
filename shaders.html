@@ -251,6 +251,42 @@ mono { font-family: monospace; }
 
 <h2>Examples!</h2>
     
+<h3>Unlit</h3>
+<div class="example">
+<code_c>
+Shader "Example/Unlit"
+{
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+   @     #pragma surface surf Unlit
+
+    @    float4 LightingUnlit(SurfaceOutput o, float3 lightDir, float atten)
+    @    {
+    @        return float4(o.Albedo, o.Alpha);
+    @    }
+
+        struct Input
+        {
+            float4 color : COLOR;
+        };
+
+        void surf(Input input, inout SurfaceOutput o)
+        {
+            o.Albedo = 1;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/0Unlit.png"/>
+</div>
+
 <h3>Simple</h3>
 <div class="example">
 <code_c>
@@ -262,14 +298,14 @@ Shader "Example/Simple"
 
         CGPROGRAM
 
-        #pragma surface surf Standard fullforwardshadows
+   @     #pragma surface surf Standard fullforwardshadows
 
         struct Input
         {
             float4 color : COLOR;
         };
 
-        void surf(Input input, inout SurfaceOutputStandard o)
+    @    void surf(Input input, inout SurfaceOutputStandard o)
         {
             o.Albedo = 1;
         }
@@ -303,7 +339,7 @@ Shader "Example/Simple Color"
             float4 color : COLOR;
         };
 
-        void surf(Input input, inout SurfaceOutputStandard o)
+    @    void surf(Input input, inout SurfaceOutputStandard o)
         {
         @    o.Albedo = float3(1, 0, 0);
         }
@@ -969,7 +1005,7 @@ Shader "Example/Slices"
             o.Smoothness = metallicGloss.a;
 
 @            float sliceWidth = 0.05;
-@            float offset = 0;//_Time.g;
+@            float offset = _Time.g;
 @            float t = input.worldPosition.y / sliceWidth - offset;
 
 @            // negative = transparent, positive = opaque
@@ -1403,234 +1439,9 @@ Shader "LearnSurface/Triplanar"
 
 -->
 
+
     <br />
-    <h2>Unity HLSL and Shaderlab Reference</h2>
-    <h3>Input Struct</h3>
-    Appdata, or appdata_full, is the struct containing per-vertex data, such as UVs, vertex color, normal, etc.<br />
-    <br />
-    <code_c>
-struct appdata_full
-{
-    float4 vertex : POSITION;
-    float4 tangent : TANGENT;
-    float3 normal : NORMAL;
-    float4 color : COLOR;
-    float4 texcoord : TEXCOORD0;
-    float4 texcoord1 : TEXCOORD1;
-    float4 texcoord2 : TEXCOORD2;
-    float4 texcoord3 : TEXCOORD3;
-};
-    </code_c>
-    <br />
-    <h3>Surface Output Struct</h3>
-    Surface Output is the struct you create and return from the 'surf' function, it contains parameters like color, normal, metallness, for unity to use in its lighting.<br />
-    <br />
-    <code_c>
-struct SurfaceOutputStandard
-{
-    float3 Albedo;      // Base Color
-    float3 Normal;      // Tangent space normal
-    float3 Emission;    // Emission color
-    float Metallic;     // 1 = metallic 0 = non-metallic
-    float Smoothness;   // 0 = rough 1 = smooth
-    float Occlusion;    // Ambient Occlusion
-    float Alpha;        // Opacity value, 1 = opaque, 0 = transparent
-};
-    </code_c>
-    <br />
-    <h3>Magic Global Variables</h3>
-    When writing shaders, there are some usful magic variables unity provide, such as the position of the camera in the scene, time, the current object's position, etc.<br />
-    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-UnityShaderVariables.html"> Built-in shader variables reference </a><br />
-    <br />
-    <code_c>
-// World space position of the camera.
-_WorldSpaceCameraPos
-
-// World space object position, location of the object
-mul(unity_ObjectToWorld, float4(0, 0, 0, 1))
-
-// Object right vector
-normalize(mul(unity_ObjectToWorld, float4(1, 0, 0, 0)))
-
-// Object up vector
-normalize(mul(unity_ObjectToWorld, float4(0, 1, 0, 0)))
-
-// Object forward vector
-normalize(mul(unity_ObjectToWorld, float4(0, 0, 1, 0)))
-
-// Camera right vector
-mul(unity_CameraToWorld, float4(1, 0, 0, 0)).xyz
-
-// Camera up vector
-mul(unity_CameraToWorld, float4(0, 1, 0, 0)).xyz
-
-// Camera forward vector
-mul(unity_CameraToWorld, float4(0, 0, 1, 0)).xyz
-
-// time in seconds since the game started
-_Time.g
-
-// Current model * view * projection matrix.
-UNITY_MATRIX_MVP
-
-// Current model matrix.
-unity_ObjectToWorld
-
-// Inverse of current world matrix.
-unity_WorldToObject
-
-// Local To World, transforms a position from local space to world space.
-mul(unity_ObjectToWorld, float4(my_local_pos, 1))
-
-// World Local, transforms a position from world space to local space.
-mul(unity_WorldToObject, float4(my_world_pos, 1))
-
-// Local To World No Scale, transforms a position from local space to world space, ignoring object scale.
-unity_ObjectToWorld._m03_m13_m23
-    + normalize(unity_ObjectToWorld._m00_m10_m20) * my_local_pos.x
-    + normalize(unity_ObjectToWorld._m01_m11_m21) * my_local_pos.y
-    + normalize(unity_ObjectToWorld._m02_m12_m22) * my_local_pos.z
-
-// World Local No Scale, transforms a position from world space to local space, ignoring object scale.
-float3(dot(my_world_pos - unity_ObjectToWorld._m03_m13_m23, normalize(unity_ObjectToWorld._m00_m10_m20)),
-       dot(my_world_pos - unity_ObjectToWorld._m03_m13_m23, normalize(unity_ObjectToWorld._m01_m11_m21)),
-       dot(my_world_pos - unity_ObjectToWorld._m03_m13_m23, normalize(unity_ObjectToWorld._m02_m12_m22)))
-
-// Local direction To World direction, transforms a vector from local space to world space.
-mul(unity_ObjectToWorld, float4(my_local_dir, 0))
-
-// World direction Local direction, transforms a vector from world space to local space.
-mul(unity_WorldToObject, float4(my_world_dir, 0))
-
-    </code_c>
-    <h2>Unity Shaderlab flags Reference</h2>
-    <h3>ZWrite</h3>
-    The ZWrite flag controls to depth, IE if it should obscure things that are behind it or not!<br />
-    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-ZWrite.html"> ZWrite command in ShaderLab reference </a><br />
-    <br />
-    <br />
-    <code_c>
-Shader "LearnSurface/Example"
-{
-    Properties
-    {
-    
-    }
-    SubShader
-    {
-    @    // Hide objects it it's in front
-    @    ZWrite On
-
-     @   // Let other objects, even ones behind, draw on top of us, based on draw queue order.
-     @   ZWrite Off
-        
-        CGPROGRAM
-        
-        ENDCG
-    }
-}
-    </code_c>
-
-    <h3>ZTest</h3>
-    Ztest, Whether a pixel should be discared based on the "current" depth value at that pixel.<br />
-    There are more than I listed here but these are the useful ones.<br />
-    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-ZTest.html"> ZTest command in ShaderLab reference </a><br />
-    <br />
-    <br />
-    <code_c>
-Shader "LearnSurface/Example"
-{
-    Properties
-    {
-    
-    }
-    SubShader
-    {
-    @    // Always draw the obejct, ignoring if it's behind something or not.
-    @    ZTest Always
-
-     @   // Default value, draws the object if it's *closer* than what's alreayd there
-    @    ZTest Less
-
-     @   // Draws the object only if it's *behind* something. (good for stuff like outlines to see things through walls)
-    @    ZTest GEqual
-        
-        CGPROGRAM
-        
-        ENDCG
-    }
-}
-    </code_c>
-    <br />
-    <h3>Blend</h3>
-    Blend parameter describes how the object should blend with the backrgound when it's drawn. (Additive, etc)<br />
-    The docs for this is split across two pages for some reason<br />
-    <a href="https://docs.unity3d.com/2018.4/Documentation/Manual/SL-Blend.html"> ShaderLab: Blending </a><br />
-    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-Blend.html"> Blend command in ShaderLab reference </a><br />
-    <br />
-    <code_c>
-Shader "LearnSurface/Example"
-{
-    Properties
-    {
-    
-    }
-    SubShader
-    {
-    @    // Traditional transparency
-    @    Blend SrcAlpha OneMinusSrcAlpha
-
-    @    // Premultiplied transparency
-    @    Blend One OneMinusSrcAlpha
-
-    @    // Additive
-    @    Blend One One
-
-     @   // Soft Additive
-     @   Blend OneMinusDstColor One
-
-    @    // Multiplicative
-    @    Blend DstColor Zero
-
-    @    // 2x Multiplicative
-    @    Blend DstColor SrcColor
-        
-        CGPROGRAM
-        
-        ENDCG
-    }
-}
-    </code_c>
-    <br />
-    <h3>Cull</h3>
-    Cull controls Back-face culling / Front face culling. IE whether to draw the front face or back face.<br />
-    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-Cull.html"> Cull command in ShaderLab reference </a><br />
-    <br />
-    <code_c>
-Shader "LearnSurface/Example"
-{
-    Properties
-    {
-    
-    }
-    SubShader
-    {
-     @   // Standard backface culling, hide back faces
-     @   Cull Back
-
-     @   // Draw the object two-sided!
-     @   Cull Off
-
-     @   // Hide front faces
-     @   Cull Front
-        
-        CGPROGRAM
-        
-        ENDCG
-    }
-}
-    </code_c>
-    <br />
+    <h2>ShaderLab Properties Reference</h2>
     <h3>Properties</h3>
     Properties show up in the mateiral UI, Below I provide a complete-ish list of properties and how to use them in the CG block<br />
     <a href="https://docs.unity3d.com/2020.1/Documentation/Manual/SL-Properties.html"> ShaderLab: Properties </a><br />
@@ -1693,7 +1504,7 @@ Shader "LearnSurface/Example"
 }
 
     </code_c>
-    <br />
+
     <h3>Texture Properties</h3>
     Texture properties are more complicated, continuted from the previous section<br />
     <br />
@@ -1813,7 +1624,7 @@ float4 result = _ExampleName.Sample(sampler_ExampleName, dir); // float3 vector 
 float4 result = _ExampleName.Sample(sampler_ExampleName, float4(dir, slice));
 -->
     </code_c>
-    <br />
+
     <h3>Property Attributes</h3>
     Property Attributes are modifiers you can put on attributes to change their behaviour and look in the UI!<br />
     <a href="https://docs.unity.cn/2021.1/Documentation/Manual/SL-Properties.html"> ShaderLab: defining material properties </a><br />
@@ -1895,7 +1706,7 @@ Shader "LearnSurface/Example"
     }
 }
     </code_c>
-    <br />
+
     <h3>Standard Names</h3>
     The unity standard shader has some standardized names for properties, use these if you want your shader fallback to look right!<br />
     <br />
@@ -1934,8 +1745,390 @@ Shader "LearnSurface/Example"
 }
     </code_c>
 
+    <br />
+    <h2>ShaderLab Render Settings Reference</h2>
+    <h3>ZWrite</h3>
+    The ZWrite flag controls to depth, IE if it should obscure things that are behind it or not!<br />
+    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-ZWrite.html"> ZWrite command in ShaderLab reference </a><br />
+    <br />
+    <br />
+    <code_c>
+Shader "LearnSurface/Example"
+{
+    Properties
+    {
+    
+    }
+    SubShader
+    {
+    @    // Hide objects it it's in front
+    @    ZWrite On
+
+     @   // Let other objects, even ones behind, draw on top of us, based on draw queue order.
+     @   ZWrite Off
+        
+        CGPROGRAM
+        
+        ENDCG
+    }
+}
+    </code_c>
+
+    <h3>ZTest</h3>
+    Ztest, Whether a pixel should be discared based on the "current" depth value at that pixel.<br />
+    There are more than I listed here but these are the useful ones.<br />
+    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-ZTest.html"> ZTest command in ShaderLab reference </a><br />
+    <br />
+    <br />
+    <code_c>
+Shader "LearnSurface/Example"
+{
+    Properties
+    {
+    
+    }
+    SubShader
+    {
+    @    // Always draw the obejct, ignoring if it's behind something or not.
+    @    ZTest Always
+
+     @   // Default value, draws the object if it's *closer* than what's alreayd there
+    @    ZTest Less
+
+     @   // Draws the object only if it's *behind* something. (good for stuff like outlines to see things through walls)
+    @    ZTest GEqual
+        
+        CGPROGRAM
+        
+        ENDCG
+    }
+}
+    </code_c>
+
+    <h3>Blend</h3>
+    Blend parameter describes how the object should blend with the backrgound when it's drawn. (Additive, etc)<br />
+    The docs for this is split across two pages for some reason<br />
+    <a href="https://docs.unity3d.com/2018.4/Documentation/Manual/SL-Blend.html"> ShaderLab: Blending </a><br />
+    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-Blend.html"> Blend command in ShaderLab reference </a><br />
+    <br />
+    <code_c>
+Shader "LearnSurface/Example"
+{
+    Properties
+    {
+    
+    }
+    SubShader
+    {
+    @    // Traditional transparency
+    @    Blend SrcAlpha OneMinusSrcAlpha
+
+    @    // Premultiplied transparency
+    @    Blend One OneMinusSrcAlpha
+
+    @    // Additive
+    @    Blend One One
+
+     @   // Soft Additive
+     @   Blend OneMinusDstColor One
+
+    @    // Multiplicative
+    @    Blend DstColor Zero
+
+    @    // 2x Multiplicative
+    @    Blend DstColor SrcColor
+        
+        CGPROGRAM
+        
+        ENDCG
+    }
+}
+    </code_c>
+
+    <h3>Cull</h3>
+    Cull controls Back-face culling / Front face culling. IE whether to draw the front face or back face.<br />
+    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-Cull.html"> Cull command in ShaderLab reference </a><br />
+    <br />
+    <code_c>
+Shader "LearnSurface/Example"
+{
+    Properties
+    {
+    
+    }
+    SubShader
+    {
+     @   // Standard backface culling, hide back faces
+     @   Cull Back
+
+     @   // Draw the object two-sided!
+     @   Cull Off
+
+     @   // Hide front faces
+     @   Cull Front
+        
+        CGPROGRAM
+        
+        ENDCG
+    }
+}
+    </code_c>
+
+    <br />
+    <h2>Unity CG Reference</h2>
+Reference implementations of Unity functions are from Unity's built-in shader source, Copyright (c) 2016 Unity Technologies, <a href="https://opensource.org/license/mit">MIT license</a>.<br/>
+    <h3>Mesh Data Struct (appdata_full)</h3>
+    Appdata, or appdata_full, is the struct containing per-vertex data, such as UVs, vertex color, normal, etc.<br />
+    <br />
+    <code_c>
+struct appdata_full
+{
+    float4 vertex : POSITION;
+    float4 tangent : TANGENT;
+    float3 normal : NORMAL;
+    float4 color : COLOR;
+    float4 texcoord : TEXCOORD0;
+    float4 texcoord1 : TEXCOORD1;
+    float4 texcoord2 : TEXCOORD2;
+    float4 texcoord3 : TEXCOORD3;
+};
+    </code_c>
+
+    <h3>Surface Output Struct</h3>
+    Surface Output is the struct you create and return from the 'surf' function, it contains parameters like color, normal, metallness, for unity to use in its lighting.<br />
+    <br />
+    <code_c>
+struct SurfaceOutputStandard
+{
+    float3 Albedo;      // Base Color
+    float3 Normal;      // Tangent space normal
+    float3 Emission;    // Emission color
+    float Metallic;     // 1 = metallic 0 = non-metallic
+    float Smoothness;   // 0 = rough 1 = smooth
+    float Occlusion;    // Ambient Occlusion
+    float Alpha;        // Opacity value, 1 = opaque, 0 = transparent
+};
+    </code_c>
+
+    <h3>Camera</h3>
+    When writing shaders, there are some usful magic variables unity provide, such as the position of the camera in the scene, time, the current object's position, etc.<br />
+    <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-UnityShaderVariables.html"> Built-in shader variables reference </a><br />
+    <br />
+    <code_c>
+// World space position of the camera.
+_WorldSpaceCameraPos
+
+// Camera right vector
+mul(unity_CameraToWorld, float4(1, 0, 0, 0)).xyz
+
+// Camera up vector
+mul(unity_CameraToWorld, float4(0, 1, 0, 0)).xyz
+
+// Camera forward vector
+mul(unity_CameraToWorld, float4(0, 0, 1, 0)).xyz
+
+// "Eye center", position in-between he two eye-cameras when in VR
+float3 GetEyeCenter()
+{
+    #if defined(USING_STEREO_MATRICES)
+        return ( unity_StereoWorldSpaceCameraPos[0] + unity_StereoWorldSpaceCameraPos[1] ) / 2;
+    #else
+        return (_VRChatMirrorMode != 0) ? _VRChatMirrorCameraPos : _WorldSpaceCameraPos.xyz;
+    #endif
+}
+    </code_c>
+
+    <h3>Object</h3>
+    <code_c>
+    
+// World space object position, location of the object
+mul(unity_ObjectToWorld, float4(0, 0, 0, 1))
+
+// Object right vector
+normalize(mul(unity_ObjectToWorld, float4(1, 0, 0, 0)))
+
+// Object up vector
+normalize(mul(unity_ObjectToWorld, float4(0, 1, 0, 0)))
+
+// Object forward vector
+normalize(mul(unity_ObjectToWorld, float4(0, 0, 1, 0)))
+
+// Current model * view * projection matrix.
+UNITY_MATRIX_MVP
+
+// Current model matrix.
+unity_ObjectToWorld
+
+// Inverse of current world matrix.
+unity_WorldToObject
+
+// Local To World, transforms a position from local space to world space.
+mul(unity_ObjectToWorld, float4(my_local_pos, 1))
+
+// World Local, transforms a position from world space to local space.
+mul(unity_WorldToObject, float4(my_world_pos, 1))
+
+// Local To World No Scale, transforms a position from local space to world space, ignoring object scale.
+unity_ObjectToWorld._m03_m13_m23
+    + normalize(unity_ObjectToWorld._m00_m10_m20) * my_local_pos.x
+    + normalize(unity_ObjectToWorld._m01_m11_m21) * my_local_pos.y
+    + normalize(unity_ObjectToWorld._m02_m12_m22) * my_local_pos.z
+
+// World Local No Scale, transforms a position from world space to local space, ignoring object scale.
+float3(dot(my_world_pos - unity_ObjectToWorld._m03_m13_m23, normalize(unity_ObjectToWorld._m00_m10_m20)),
+       dot(my_world_pos - unity_ObjectToWorld._m03_m13_m23, normalize(unity_ObjectToWorld._m01_m11_m21)),
+       dot(my_world_pos - unity_ObjectToWorld._m03_m13_m23, normalize(unity_ObjectToWorld._m02_m12_m22)))
+
+// Local direction To World direction, transforms a vector from local space to world space.
+mul(unity_ObjectToWorld, float4(my_local_dir, 0))
+
+// World direction Local direction, transforms a vector from world space to local space.
+mul(unity_WorldToObject, float4(my_world_dir, 0))
+
+// object scale
+return float3(
+    length(unity_ObjectToWorld._m00_m10_m20),
+    length(unity_ObjectToWorld._m01_m11_m21),
+    length(unity_ObjectToWorld._m02_m12_m22)
+);
+        
+</code_c>
+
+<h3>Time</h3>
+<code_c>
+// time in seconds since the game started
+_Time.g
+
+// delta time, how much time in seconds the previous frame took.
+unity_DeltaTime.x
+</code_c>
+
+<h3>View Size</h3>
+<code_c>
+// resolution of the current viewport
+_ScreenParams.xy
+// screen texel size (how big a pixel is)
+1.0 / _ScreenParams.xy
+</code_c>
+
+<h3>FOV</h3>
+<code_c>
+// Vertical FOV in radians
+2 * atan(1 / unity_CameraProjection._m11)
+// Near plane
+_ProjectionParams.y
+// Far plane
+_ProjectionParams.z
+
+</code_c>
+
+<h3>LOD Fade</h3>
+<code_c>
+// fade amount when LOD group is set to cross-fade and dithercrossfade added to the #pragma
+unity_LODFade.x
+</code_c>
+
+<h3>Fog</h3>
+<code_c>
+// Fog color
+unity_FogColor
+</code_c>
+
+<h3>Helper functions</h3>
+<code_c>
+// DeriveNormalZ
+float3(xy, sqrt(1 - saturate(dot(xy, xy))))
+
+// Panner
+texcoord + _Time.y * float2(_SpeedX, _SpeedY)
+
+// rotator
+float s
+float c;
+sincos(_Time.y * _Speed, s, c);
+uv -= 0.5;
+uv = float2(uv.x * c - uv.y * s, uv.x * s + uv.y * c) + 0.5;
+
+// sphere mask
+saturate((1 - distance(a, b) / radius) / max(1 - hardness, 0.00001))
+
+// desaturation
+lerp(color, dot(color, float3(0.3, 0.59, 0.11)), fraction)
+
+// inverse lerp
+(value - from) / (to - from)
+
+// FlattenNormal
+lerp(normal, float3(0, 0, 1), flatness)
+
+// safe normalize
+v * rsqrt(max(dot(v, v), 1e-6))
+
+// hardstep
+sqrt(x) * (1 - x) + (1 - sqrt(1 - x)) * x
+
+// is VR
+#if defined(USING_STEREO_MATRICES)
+    return true;
+#else
+    return false;
+#endif
+
+// is right eye
+#if defined(USING_STEREO_MATRICES)
+    return unity_StereoEyeIndex == 1;
+#else
+    return false;
+#endif
+
+// fast/simple hue shift
+float3 HueShiftFast(float3 input, float angle)
+{
+    float3 offset0   = input.rgb;
+    float3 offset120 = input.brg;
+    float3 offset240 = input.gbr;
+    
+    float3 result = offset0;
+    result = lerp(result, offset120, smoothstep(0, 1, saturate(angle-0)));
+    result = lerp(result, offset240, smoothstep(0, 1, saturate(angle-1)));
+    result = lerp(result, offset0,   smoothstep(0, 1, saturate(angle-2)));
+    
+    return result;
+}
+
+// rotate 2d vector 90 degrees
+float2(input.y, -input.x)
+
+// photoshop style 'overlay' blend
+lerp(a * b * 2, 1 - 2 * (1 - a) * (1 - b), saturate(ceil(a - 0.5)))
+
+// cheap contrast
+saturate(lerp((0 - Contrast), Contrast + 1, In))
+
+// remap from one range to another
+((input - input_low) / (input_high - input_low)) * (target_high - target_low) + target_low;
 
 
+</code_c>
+
+<h3>UnityObjectToClipPos</h3>
+<mono>float4 UnityObjectToClipPos(float3 pos);</mono><br/>
+<mono>float4 UnityObjectToClipPos(float4 pos);</mono><br/><br/>
+<b>pos</b>: The object space position, usually app.vertex.<br/>
+<b>Return Value</b>: The position in clip space, the coordinate space the GPU uses to place vertices on the screen.<br/><br/>
+Transforms a position from object space to clip space. Same result as mul(UNITY_MATRIX_MVP, float4(pos, 1)), but faster.
+
+<h3>ComputeScreenPos</h3>
+<mono>float4 ComputeScreenPos(float4 pos);</mono><br/><br/>
+<b>pos</b>: The clip space position, from UnityObjectToClipPos.<br/>
+<b>Return Value</b>: The screen position. Divide xy by w in the surf function to get screen coordinates from 0 to 1.<br/><br/>
+Computes the position on the screen, for things like screen space textures or reading the depth texture. Handles platform differences and VR.
+
+<h3>UnpackNormal</h3>
+<mono>fixed3 UnpackNormal(fixed4 packednormal);</mono><br/><br/>
+<b>packednormal</b>: A sample from a normal map texture.<br/>
+<b>Return Value</b>: The tangent space normal, with each component in the range -1 to 1. Can be written directly to o.Normal.<br/><br/>
+Unpacks a normal from a normal map. Normal maps are compressed differently depending on the platform, this handles both formats.
 
 
 <br />
@@ -3692,41 +3885,7 @@ Takes a float4 and divides xyz by w before sampling.
 samples a cubemap with a projective divide<br/>
 Takes a float4 and divides xyz by w before sampling. Since dividing a direction by a positive number doesn't change where it points, this is rarely useful.
 
-<h3>lit</h3>
-<mono>float4 lit(float n_dot_l, float n_dot_h, float m);</mono><br/><br/>
-<b>n_dot_l</b>: The dot product of the normalized surface normal and the light vector.<br/>
-<b>n_dot_h</b>: The dot product of the half-angle vector and the surface normal.<br/>
-<b>m</b>: A specular exponent.<br/>
-<b>Return Value</b>: The lighting coefficient vector.<br/><br/>
-returns a vector of ambient, diffuse and specular lighting coefficients<br/>
-An old helper for Blinn-Phong lighting. Takes the dot product of the normal and the light direction, the dot product of the normal and the half vector, and a specular exponent.<br/>
-Returns float4(ambient, diffuse, specular, 1), where ambient is always 1.
-<h4>Reference implementation</h4>
-lit is equivalent to<br/><br/>
-<code_c>
-float4 lit(float n_dot_l, float n_dot_h, float m)
-{
-  float diffuse = max(n_dot_l, 0);
-  float specular = (n_dot_l < 0 || n_dot_h < 0) ? 0 : pow(n_dot_h, m);
-  return float4(1, diffuse, specular, 1);
-}
-</code_c>
 
-<h3>dst</h3>
-<mono>float4 dst(float4 src0, float4 src1);</mono><br/><br/>
-<b>src0</b>: The first vector.<br/>
-<b>src1</b>: The second vector.<br/>
-<b>Return Value</b>: The computed distance vector.<br/><br/>
-calculates a distance vector<br/>
-An old helper for building light attenuation factors. Given a = (?, d*d, d*d, ?) and b = (?, 1/d, ?, 1/d), it returns (1, d, d*d, 1/d).
-<h4>Reference implementation</h4>
-dst is equivalent to<br/><br/>
-<code_c>
-float4 dst(float4 a, float4 b)
-{
-  return float4(1, a.y * b.y, a.z, b.w);
-}
-</code_c>
 
 
 
