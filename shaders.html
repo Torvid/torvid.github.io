@@ -139,6 +139,18 @@ info-area
 <style>
 code_c{display:block;background:#1e1e1e;color:#dcdcdc;font:13px/1.5 monospace;padding:12px;border-radius:8px;white-space:pre;overflow:auto}
 .kw{color:#569cd6}.ty{color:#4ec9b0}.st{color:#ce9178}.co{color:#6a9955}.nu{color:#b5cea8}.pp{color:#9cdcfe}.hd{color:#d7ba7d}.fn{color:#DCDCAA}
+code_c .added { display: inline-block; vertical-align: top; min-width: 100%; margin-left: -12px; padding-left: 10px; border-left: 2px solid #6a9955; background: rgba(106, 153, 85, 0.12); }
+
+.example { display: flex; gap: 1em; align-items: flex-start; flex-wrap: wrap; }
+.example code_c { flex: 1 1 30em; min-width: 0; }
+.example img { flex: 0 1 20em; min-width: 0; max-width: 100%; }
+
+#toc { border: 1px solid var(--main-color); padding: 0.5em 1em; margin: 1em 0; }
+#toc a { text-decoration: none; }
+#toc a:hover { text-decoration: underline; }
+.toc-h2 { margin-top: 0.6em; font-weight: bold; }
+.toc-h3 { margin-left: 1.5em; font-size: medium; display: flex; flex-wrap: wrap; gap: 0.2em 1.2em; }
+.toc-h3:empty { display: none; }
 </style>
 
 <CustomCenter>
@@ -147,24 +159,25 @@ code_c{display:block;background:#1e1e1e;color:#dcdcdc;font:13px/1.5 monospace;pa
         Write you a surface shader for great good. <br>
         <br>
 
-        This document assumes you already have some basic text programming knowledge. (variables, if statements, functions, structs/classes, etc!) <br>
-        All text on this page is public domain, feel free to copy/paste it as you like! <br>
-
-
-        First off, a list of resoucres I found useful when learning this stuff myself!
-        <a target="_blank" href="https://docs.unity3d.com/560/Documentation/Manual/SL-SurfaceShaders.html"> Unity Documentation </a> <br>
-        <a target="_blank" href="https://github.com/cnlohr/shadertrixx"> Shadertrixx by cnlohr & co </a> <br>
-        <a target="_blank" href="https://developer.download.nvidia.com/cg/index_stdlib.html"> Nvidia CG functions documentation (note that CG and HLSL are different but similar)</a> <br>
-
+        This document assumes you already have some basic text programming knowledge. (variables, if statements, functions, etc!)<br>
+        All examples on this page is public domain, feel free to copy/paste it as you like!<br>
+        <!--
+            First off, a list of resources I found useful when learning this stuff myself!
+            <a target="_blank" href="https://docs.unity3d.com/560/Documentation/Manual/SL-SurfaceShaders.html"> Unity Documentation </a> <br>
+            <a target="_blank" href="https://github.com/cnlohr/shadertrixx"> Shadertrixx by cnlohr & co </a> <br>
+            <a target="_blank" href="https://developer.download.nvidia.com/cg/index_stdlib.html"> Nvidia CG functions documentation (note that CG and HLSL are different but similar)</a> <br>
+        -->
     </p>
 
     <h2>Shader Anatomy!</h2>
-    A unity shader is split up into two main sections:
-    <span style="color:#93C47D;">"shaderlab" (configuration) part</span>
-    , and
-    <span style="color:#DD7E6B;"> "CG" (hlsl) part. </span>
-    Make a new shader and paste this in, to play around with.<br><br>
-
+    A Unity Shader is split up into two main sections:
+    <span style="color:#93C47D;">"shaderlab" (configuration)</span>
+    and
+    <span style="color:#DD7E6B;"> "CG" (HLSL code). </span><br/><br/>
+    
+    <span style="color:#93C47D;">Shadelab is for settings and toggles and parameters.<br/> </span><br/>
+    <span style="color:#DD7E6B;">CG (HLSL) is for code that runs once for every pixel or vertex. </span><br/><br/>
+    
     If you are familiar with html/css/js, you can kind of think ShaderLab as HTML, HLSL as Javascript.<br>
 
     <info-area>
@@ -226,8 +239,1093 @@ code_c{display:block;background:#1e1e1e;color:#dcdcdc;font:13px/1.5 monospace;pa
 </code>
 </pre>
 
+<h2>Table of contents</h2>
+<nav id="toc"></nav>
 
-    <h2>Examples!</h2>
+<h2>Examples!</h2>
+    
+<h3>Simple</h3>
+<div class="example">
+<code_c>
+Shader "Example/Simple"
+{
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard fullforwardshadows
+
+        struct Input
+        {
+            float4 color : COLOR;
+        };
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = 1;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/1.1Simple.png"/>
+</div>
+
+<h3>Simple Color</h3>
+<div class="example">
+<code_c>
+Shader "Example/Simple Color"
+{
+    Properties
+    {
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard fullforwardshadows
+
+        struct Input
+        {
+            float4 color : COLOR;
+        };
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+        @    o.Albedo = float3(1, 0, 0);
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/1.4SimpleColor.png"/>
+</div>
+
+<h3>Simple Color Parameters</h3>
+<div class="example">
+<code_c>
+Shader "Example/Simple Color Parameters"
+{
+    Properties
+    {
+     @   _Color ("Color", Color) = (1.0, 1.0, 1.0, 1.0)
+    @    _Brightness ("Brightness", Float) = 1.0
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard fullforwardshadows
+
+        struct Input
+        {
+            float4 color : COLOR;
+        };
+        
+      @  float _Brightness;
+      @  float4 _Color;
+    
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+      @      o.Albedo = _Color.rgb * _Brightness;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/1.5SimpleColorParameters.png"/>
+</div>
+
+<h3>Vertex Color</h3>
+<div class="example">
+<code_c>
+Shader "Example/Vertex Color"
+{
+    Properties
+    {
+        _Brightness ("Brightness", Float) = 1.0
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard fullforwardshadows
+        struct Input
+        {
+            float4 color : COLOR;
+        };
+
+        float _Brightness;
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+   @         o.Albedo = input.color * _Brightness;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/1.6VertexColor.png"/>
+</div>
+
+<h3>Texture</h3>
+<div class="example">
+<code_c>
+Shader "Example/Texture"
+{
+    Properties
+    {
+    @    [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+     @   #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float2 texcoord;
+        };
+        
+     @   sampler2D _MainTex;
+        
+        void vert(inout appdata_full app, out Input input)
+        {
+     @       UNITY_INITIALIZE_OUTPUT(Input, input);
+     @       input.texcoord = app.texcoord.xy;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+      @      o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+      @      o.Smoothness = 0.75;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/2Texture.png"/>
+</div>
+
+<h3>Normal Mapping</h3>
+<div class="example">
+<code_c>
+Shader "Example/Normal Mapping"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+    @    [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float2 texcoord;
+        };
+        
+        sampler2D _MainTex;
+    @    sampler2D _BumpMap;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            input.texcoord = app.texcoord.xy;
+        }
+        
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+        @    o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+            o.Smoothness = 0.6;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/3.1NormalMapping.png"/>
+</div>
+
+<h3>Shading</h3>
+<div class="example">
+<code_c>
+Shader "Example/Shading"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+     @   [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float2 texcoord;
+        };
+        
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+       @ sampler2D _MetallicGlossMap;
+        
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            input.texcoord = app.texcoord.xy;
+        }
+        
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+         @   float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+         @   o.Metallic = metallicGloss.r;
+         @   o.Smoothness = metallicGloss.a;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/3.5Shading.png"/>
+</div>
+
+<h3>Emission</h3>
+<div class="example">
+<code_c>
+Shader "Example/Emission"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+        [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+    @    [NoScaleOffset] _EmissionMap("Emission", 2D) = "black" {}
+    @    [HDR] _EmissionColor("Color", Color) = (1, 1, 1, 1)
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float2 texcoord;
+        };
+        
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+        sampler2D _MetallicGlossMap;
+    @    sampler2D _EmissionMap;
+     @   float4 _EmissionColor;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            input.texcoord = app.texcoord.xy;
+        }
+        
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+            float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+            o.Metallic = metallicGloss.r;
+            o.Smoothness = metallicGloss.a;
+     @       o.Emission = tex2D(_EmissionMap, input.texcoord).rgb * _EmissionColor.rgb;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/3.6Emission.png"/>
+</div>
+
+<h3>World Normal</h3>
+<div class="example">
+<code_c>
+Shader "Example/WorldNormal"
+{
+    Properties
+    {
+
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float3 vertexNormal;
+        };
+    
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+      @      float3 normalObjectSpace = app.normal.xyz;
+     @       float3 normalWorldSpace = mul(unity_ObjectToWorld, float4(normalObjectSpace, 0)); 
+     @       input.vertexNormal = normalWorldSpace;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+     @       o.Emission = input.vertexNormal;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/4.1WorldNormal.png"/>
+</div>
+
+<h3>World View Dir</h3>
+<div class="example">
+<code_c>
+Shader "Example/WorldViewDir"
+{
+    Properties
+    {
+
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float3 worldViewDir;
+        };
+    
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            // transform vertex position from object space to world space
+      @      float3 worldPos = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1));
+            // get view dir
+      @      input.worldViewDir = normalize(worldPos - _WorldSpaceCameraPos);
+        }
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+      @      o.Emission = input.worldViewDir;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/4.3WorldViewDir.png"/>
+</div>
+
+<h3>Fresnel</h3>
+<div class="example">
+<code_c>
+Shader "Example/Fresnel Effect"
+{
+    Properties
+    {
+        _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+        [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+    @    _FresnelColor ("Fresnel Color", Color) = (1.0, 1.0, 1.0, 1.0)
+    @    _FresnelPower ("Fresnel Power", Range(0.5, 8.0)) = 6.0
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+        
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float2 texcoord;
+            float3 vertexNormal;
+            float3 worldViewDir;
+        };
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+
+            input.texcoord = app.texcoord.xy;
+
+       @     float3 worldPos = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1));
+      @      input.worldViewDir = normalize(worldPos - _WorldSpaceCameraPos);
+
+      @      float3 normalObjectSpace = app.normal.xyz;
+      @      float3 normalWorldSpace = mul(unity_ObjectToWorld, float4(normalObjectSpace, 0)); 
+      @      input.vertexNormal = normalWorldSpace;
+        }
+        
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+        sampler2D _MetallicGlossMap;
+
+    @    float4 _FresnelColor;
+     @   float _FresnelPower;
+        
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+            float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+            o.Metallic = metallicGloss.r;
+            o.Smoothness = metallicGloss.a;
+
+      @      float fresnel = 1.0 - saturate(dot(normalize(input.worldViewDir), input.vertexNormal));
+      @      o.Emission = _FresnelColor.rgb * pow(fresnel, _FresnelPower);
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/4.8Fresnel.png"/>
+</div>
+
+<h3>Detail Texture</h3>
+<div class="example">
+<code_c>
+Shader "Example/Detail Texture"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+@        _Detail ("Detail", 2D) = "grey" {}
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float2 texcoord;
+@            float2 detailTexcoord;
+        };
+
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+@        sampler2D _Detail;
+@        float4 _Detail_ST; // tiling (xy) and offset (zw) from the material
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            input.texcoord = app.texcoord.xy;
+@            input.detailTexcoord = app.texcoord.xy * _Detail_ST.xy + _Detail_ST.zw;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+@            o.Albedo *= tex2D(_Detail, input.detailTexcoord).rgb * 2;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+            o.Smoothness = 0.75;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/5DetailTexture.png"/>
+</div>
+
+<h3>Detail Texture In Screen Space</h3>
+<div class="example">
+<code_c>
+Shader "Example/Detail Texture in Screen Space"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _Detail ("Detail", 2D) = "grey" {}
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float2 texcoord;
+@            float4 screenPosition;
+        };
+
+        sampler2D _MainTex;
+        sampler2D _Detail;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            input.texcoord = app.texcoord.xy;
+@            // position on screen, divided by w in surf to get 0-1 screen coordinates
+@            input.screenPosition = ComputeScreenPos(UnityObjectToClipPos(app.vertex));
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+@            float2 screenUV = input.screenPosition.xy / input.screenPosition.w;
+@            screenUV *= float2(4, 3);
+@            o.Albedo *= tex2D(_Detail, screenUV).rgb * 2;
+
+            o.Smoothness = 0.75;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/6DetailTextureInScreenSpace.png"/>
+</div>
+
+<h3>Cubemap</h3>
+<div class="example">
+<code_c>
+Shader "Example/Cubemap"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+        [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+@        _Cube ("Cubemap", CUBE) = "" {}
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        struct Input
+        {
+            float2 texcoord;
+            float3 vertexNormal;
+            float3 worldViewDir;
+        };
+
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+        sampler2D _MetallicGlossMap;
+@        samplerCUBE _Cube;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+
+            input.texcoord = app.texcoord.xy;
+
+            float3 worldPos = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1));
+            input.worldViewDir = normalize(worldPos - _WorldSpaceCameraPos);
+
+            float3 normalObjectSpace = app.normal.xyz;
+            float3 normalWorldSpace = mul(unity_ObjectToWorld, float4(normalObjectSpace, 0));
+            input.vertexNormal = normalWorldSpace;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+            float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+            o.Metallic = metallicGloss.r;
+            o.Smoothness = metallicGloss.a;
+@            float3 reflection = reflect(normalize(input.worldViewDir), normalize(input.vertexNormal));
+@            o.Emission = texCUBE(_Cube, reflection).rgb;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/7Cubemap.png"/>
+</div>
+
+<h3>Slices</h3>
+<div class="example">
+<code_c>
+Shader "Example/Slices"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+        [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+@        _Cutoff ("Alpha Cutoff", Range(0,1)) = 0.5
+    }
+    SubShader
+    {
+@        Tags { "RenderType"="TransparentCutout" "Queue"="AlphaTest" }
+
+@        Cull Off
+
+@        AlphaToMask On
+
+        CGPROGRAM
+
+@        #pragma surface surf Standard vertex:vert fullforwardshadows addshadow alphatest:_Cutoff
+
+        #pragma target 3.0
+
+        struct Input
+        {
+            float2 texcoord;
+@            float3 worldPosition;
+@            float facing : VFACE;
+        };
+
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+        sampler2D _MetallicGlossMap;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            input.texcoord = app.texcoord.xy;
+@            input.worldPosition = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1)).xyz;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+@            o.Normal *= input.facing > 0 ? 1.0 : -1.0;
+
+            float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+            o.Metallic = metallicGloss.r;
+            o.Smoothness = metallicGloss.a;
+
+@            float sliceWidth = 0.05;
+@            float offset = 0;//_Time.g;
+@            float t = input.worldPosition.y / sliceWidth - offset;
+
+@            // negative = transparent, positive = opaque
+@            float alpha = abs(frac(t)-0.5)-0.25;
+
+@            // correct for MSAA
+            //float q = saturate(alpha*10);
+@            o.Alpha = (alpha) / max(fwidth(alpha), 0.00001) + 0.5;
+            //o.Albedo = q;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/8.5Slices.png"/>
+</div>
+
+<h3>Two Sided</h3>
+<div class="example">
+<code_c>
+Shader "Example/TwoSided"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+        [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+@        Cull Off
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+
+        #pragma target 3.0
+
+        struct Input
+        {
+            float2 texcoord;
+@            float facing : VFACE;
+        };
+
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+        sampler2D _MetallicGlossMap;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            input.texcoord = app.texcoord.xy;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+@            o.Normal *= input.facing > 0 ? 1.0 : -1.0;
+            float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+            o.Metallic = metallicGloss.r;
+            o.Smoothness = metallicGloss.a;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/9TwoSided.png"/>
+</div>
+
+<h3>Vertex Offset Up</h3>
+<div class="example">
+<code_c>
+Shader "Example/VertexOffsetUp"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+        [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+        [NoScaleOffset] _EmissionMap("Emission", 2D) = "black" {}
+        [HDR] _EmissionColor("Color", Color) = (1, 1, 1, 1)
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        Cull Off
+
+        CGPROGRAM
+
+@        #pragma surface surf Standard vertex:vert fullforwardshadows addshadow dithercrossfade
+
+        #pragma target 3.0
+
+        struct Input
+        {
+            float2 texcoord;
+        };
+
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+        sampler2D _MetallicGlossMap;
+        sampler2D _EmissionMap;
+        float4 _EmissionColor;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+@            app.vertex.xyz += mul(unity_WorldToObject, float4(0, 0.1, 0, 0));
+            input.texcoord = app.texcoord.xy;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+            float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+            o.Metallic = metallicGloss.r;
+            o.Smoothness = metallicGloss.a;
+            o.Emission = tex2D(_EmissionMap, input.texcoord).rgb * _EmissionColor.rgb;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/10.1VertexOffsetUp.png"/>
+</div>
+
+<h3>Vertex Offset</h3>
+<div class="example">
+<code_c>
+Shader "Example/VertexOffset"
+{
+    Properties
+    {
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+        [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+        [NoScaleOffset] _EmissionMap("Emission", 2D) = "black" {}
+        [HDR] _EmissionColor("Color", Color) = (1, 1, 1, 1)
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        Cull Off
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert fullforwardshadows addshadow dithercrossfade
+
+        #pragma target 3.0
+
+        struct Input
+        {
+            float2 texcoord;
+        };
+
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+        sampler2D _MetallicGlossMap;
+        sampler2D _EmissionMap;
+        float4 _EmissionColor;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+@            app.vertex.xyz += app.normal.xyz * 0.02 * sin(app.vertex.x*25 + _Time.g);
+            input.texcoord = app.texcoord.xy;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            o.Albedo = tex2D(_MainTex, input.texcoord).rgb;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+            float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+            o.Metallic = metallicGloss.r;
+            o.Smoothness = metallicGloss.a;
+            o.Emission = tex2D(_EmissionMap, input.texcoord).rgb * _EmissionColor.rgb;
+        }
+
+        ENDCG
+    }
+    Fallback "Diffuse"
+}
+</code_c>
+<img src="/content/shaders/examples/10.3VertexOffset.png"/>
+</div>
+
+<h3>Transparent</h3>
+<div class="example">
+<code_c>
+Shader "Example/Transparent"
+{
+    Properties
+    {
+@        _Color ("Color", Color) = (1,1,1,1)
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+        [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+    }
+    SubShader
+    {
+@        Tags { "Queue" = "AlphaTest+50" "RenderType" = "Transparent" }
+@        Blend SrcAlpha OneMinusSrcAlpha
+@        ZWrite Off
+
+        CGPROGRAM
+
+@        #pragma surface surf Standard vertex:vert keepalpha fullforwardshadows finalcolor:FinalColor
+
+        struct Input
+        {
+            float2 texcoord;
+        };
+
+@        float4 _Color;
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+        sampler2D _MetallicGlossMap;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            input.texcoord = app.texcoord.xy;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+@            float4 color = tex2D(_MainTex, input.texcoord) * _Color;
+@            o.Albedo = color.rgb;
+@            o.Alpha = color.a;
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+            float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+            o.Metallic = metallicGloss.r;
+            o.Smoothness = metallicGloss.a;
+        }
+
+@        void FinalColor(Input input, SurfaceOutputStandard o, inout float4 color)
+@        {
+@            #ifdef UNITY_PASS_FORWARDADD
+@            color.rgb *= o.Alpha;
+@            #endif
+@        }
+        ENDCG
+    }
+    FallBack Off
+}
+</code_c>
+<img src="/content/shaders/examples/11Transparent.png"/>
+</div>
+
+<h3>Depth Fade</h3>
+<div class="example">
+<code_c>
+Shader "Example/DepthFade"
+{
+    Properties
+    {
+        _Color ("Color", Color) = (1,1,1,1)
+        [NoScaleOffset] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _BumpMap ("Normal Map", 2D) = "bump" {}
+        [NoScaleOffset] _MetallicGlossMap ("Metallic R, Smoothness A", 2D) = "white" {}
+    }
+    SubShader
+    {
+        Tags { "Queue" = "AlphaTest+50" "RenderType" = "Transparent" }
+        Blend SrcAlpha OneMinusSrcAlpha
+        ZWrite Off
+
+        CGPROGRAM
+
+        #pragma surface surf Standard vertex:vert keepalpha fullforwardshadows finalcolor:FinalColor
+
+        struct Input
+        {
+            float2 texcoord;
+@            float4 screenPosition;
+@            float3 worldPosition;
+@            float3 vertexNormal;
+        };
+
+@        sampler2D _CameraDepthTexture;
+
+@        float CalcSceneDepth(float4 screenPosition, float3 worldViewDir)
+@        {
+@            float rawDepth = tex2D(_CameraDepthTexture, screenPosition.xy / screenPosition.w);
+
+@            #if !defined(UNITY_REVERSED_Z)
+@                rawDepth = rawDepth * 2 - 1;
+@            #endif
+
+@            float3 worldCameraForward = unity_CameraToWorld._m02_m12_m22;
+
+@            // correct strange depth in mirrors and turn it into a true 'distance from camera' value.
+@            float depthScale = UNITY_MATRIX_P._34;
+@            float depthOffset = UNITY_MATRIX_P._33;
+@            float sceneDepth = depthScale / (rawDepth + depthOffset) / dot(worldCameraForward, worldViewDir);
+
+@            return sceneDepth;
+@        }
+
+        float4 _Color;
+        sampler2D _MainTex;
+        sampler2D _BumpMap;
+        sampler2D _MetallicGlossMap;
+
+        void vert(inout appdata_full app, out Input input)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, input);
+            input.texcoord = app.texcoord.xy;
+@            input.screenPosition = ComputeScreenPos(UnityObjectToClipPos(app.vertex));
+@            input.worldPosition = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1)).xyz;
+@            input.vertexNormal = mul(unity_ObjectToWorld, float4(app.normal.xyz, 0)).xyz;
+        }
+
+        void surf(Input input, inout SurfaceOutputStandard o)
+        {
+            float4 color = tex2D(_MainTex, input.texcoord) * _Color;
+            o.Albedo = color.rgb;
+
+@            float3 worldViewDir = normalize(input.worldPosition - _WorldSpaceCameraPos);
+
+@            float sceneDepth = CalcSceneDepth(input.screenPosition, worldViewDir);
+
+@            float3 worldNormal = normalize(input.vertexNormal);
+
+@            float3 scenePos = _WorldSpaceCameraPos + worldViewDir * sceneDepth;
+
+@            float planeDist = dot(input.worldPosition - scenePos, worldNormal);
+
+@            o.Alpha = smoothstep(0, 1, saturate(planeDist * 3));
+
+            o.Normal = UnpackNormal(tex2D(_BumpMap, input.texcoord));
+            float4 metallicGloss = tex2D(_MetallicGlossMap, input.texcoord);
+            o.Metallic = metallicGloss.r;
+            o.Smoothness = metallicGloss.a;
+        }
+
+        void FinalColor(Input input, SurfaceOutputStandard o, inout float4 color)
+        {
+            #ifdef UNITY_PASS_FORWARDADD
+            color.rgb *= o.Alpha;
+            #endif
+        }
+        ENDCG
+    }
+    FallBack Off
+}
+</code_c>
+<img src="/content/shaders/examples/12.8DepthFade.png"/>
+</div>
+
+    <!--
     <h3>Triplanar mapping for blockouts</h3>
     <code_c>
 Shader "LearnSurface/Triplanar"
@@ -296,9 +1394,11 @@ Shader "LearnSurface/Triplanar"
     FallBack "Diffuse"
 }
 
+-->
+
     </code_c>
     <br />
-    <h2>Unity HLSL stuff Reference</h2>
+    <h2>Unity HLSL and Shaderlab Reference</h2>
     <h3>Input Struct</h3>
     Appdata, or appdata_full, is the struct containing per-vertex data, such as UVs, vertex color, normal, etc.<br />
     <br />
@@ -396,7 +1496,7 @@ mul(unity_WorldToObject, float4(my_world_pos, 0))
     </code_c>
     <h2>Unity Shaderlab flags Reference</h2>
     <h3>ZWrite</h3>
-    The ZWRite flag controls to depth, IE if it should obscure things that are behind it or not!<br />
+    The ZWrite flag controls to depth, IE if it should obscure things that are behind it or not!<br />
     <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-ZWrite.html"> ZWrite command in ShaderLab reference </a><br />
     <br />
     <br />
@@ -825,62 +1925,1261 @@ Shader "LearnSurface/Example"
 }
     </code_c>
 
+
+
+
+
+<br />
+<h2>HLSL Standard Library Reference</h2>
+yoinked from the CG Reference Manual<br/>
+<hr/>
+<h3>abs</h3>
+returns absolute value of scalars and vectors.<br/>
+For vectors, the returned vector contains the absolute value of each element of the input vector.
+<h4>Reference implementation</h4>
+abs for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float abs(float a)
+{
+  return max(-a, a);
+}
+</code_c>
+
+<hr/>
+<h3>acos</h3>
+Returns the arccosine of a in the range [0,pi], expecting a to be in the range [-1,+1].<br/>
+For vectors, the returned vector contains the arccosine of each element of the input vector. <br/>
+<h4>Reference implementation</h4>
+acos for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+// Handbook of Mathematical Functions
+// M. Abramowitz and I.A. Stegun, Ed.
+// Absolute error <= 6.7e-5
+float acos(float x) {
+  float negate = float(x < 0);
+  x = abs(x);
+  float ret = -0.0187293;
+  ret = ret * x;
+  ret = ret + 0.0742610;
+  ret = ret * x;
+  ret = ret - 0.2121144;
+  ret = ret * x;
+  ret = ret + 1.5707288;
+  ret = ret * sqrt(1.0-x);
+  ret = ret - 2 * negate * ret;
+  return negate * 3.14159265358979 + ret;
+}
+</code_c>
+<hr/>
+<h3>all</h3>
+returns true if a boolean scalar or all components of a boolean vector are true.<br/>
+Returns true if a boolean scalar or all components of a boolean vector are true.
+<h4>Reference implementation</h4>
+all for a bool4 vector could be implemented like this.<br/><br/>
+<code_c>
+bool all(bool4 a)
+{
+  return a.x && a.y && a.z && a.w;
+}
+</code_c>
+
+<hr/>
+<h3>any</h3>
+returns true if a boolean scalar or any component of a boolean vector is true.<br/>
+Returns true if a boolean scalar or any component of a boolean vector is true.
+<h4>Reference implementation</h4>
+any for a bool4 vector could be implemented like this.<br/><br/>
+<code_c>
+bool any(bool4 a)
+{
+  return a.x || a.y || a.z || a.w;
+}
+</code_c>
+
+<hr/>
+<h3>asin</h3>
+returns arcsine of scalars and vectors.<br/>
+Returns the arcsine of a in the range [-pi/2,+pi/2], expecting a to be in the range [-1,+1].<br/>
+For vectors, the returned vector contains the arcsine of each element of the input vector.
+<h4>Reference implementation</h4>
+asin for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+// Handbook of Mathematical Functions
+// M. Abramowitz and I.A. Stegun, Ed.
+float asin(float x) {
+  float negate = float(x < 0);
+  x = abs(x);
+  float ret = -0.0187293;
+  ret *= x;
+  ret += 0.0742610;
+  ret *= x;
+  ret -= 0.2121144;
+  ret *= x;
+  ret += 1.5707288;
+  ret = 3.14159265358979*0.5 - sqrt(1.0 - x)*ret;
+  return ret - 2 * negate * ret;
+}
+</code_c>
+
+<hr/>
+<h3>atan</h3>
+returns arctangent of scalars and vectors.<br/>
+Returns the arctangent of x in the range of -pi/2 to pi/2 radians.<br/>
+For vectors, the returned vector contains the arctangent of each element of the input vector.
+<h4>Reference implementation</h4>
+atan for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float atan(float x) {
+    return atan2(x, float(1));
+}
+</code_c>
+atan2 is typically implemented as an approximation.
+
+<hr/>
+<h3>atan2</h3>
+returns arctangent of scalars and vectors.<br/>
+atan2 calculates the arctangent of y/x. atan2 is well defined for every point other than the origin, even if x equals 0 and y does not equal 0.<br/>
+For vectors, the returned vector contains the arctangent of each element of the input vector.
+<h4>Reference implementation</h4>
+atan2 for a float2 scalar could be implemented as an approximation like this.<br/><br/>
+<code_c>
+float2 atan2(float2 y, float2 x)
+{
+  float2 t0, t1, t2, t3, t4;
+
+  t3 = abs(x);
+  t1 = abs(y);
+  t0 = max(t3, t1);
+  t1 = min(t3, t1);
+  t3 = float(1) / t0;
+  t3 = t1 * t3;
+
+  t4 = t3 * t3;
+  t0 =         - float(0.013480470);
+  t0 = t0 * t4 + float(0.057477314);
+  t0 = t0 * t4 - float(0.121239071);
+  t0 = t0 * t4 + float(0.195635925);
+  t0 = t0 * t4 - float(0.332994597);
+  t0 = t0 * t4 + float(0.999995630);
+  t3 = t0 * t3;
+
+  t3 = (abs(y) > abs(x)) ? float(1.570796327) - t3 : t3;
+  t3 = (x < 0) ?  float(3.141592654) - t3 : t3;
+  t3 = (y < 0) ? -t3 : t3;
+
+  return t3;
+}
+</code_c>
+
+<hr/>
+<h3>countbits</h3>
+return the number of bits set in a bitfield.<br/>
+Returns the count of set bits (value of 1) in the bitfield x.
+<h4>Reference implementation</h4>
+bitCount for an int bitfield can be implemented like this:<br/><br/>
+<code_c>
+int bitCount(int x)
+{
+  int i;
+  int res = 0;
+  for(i = 0; i < 32; i++) {
+    mask = 1 << i;
+    if (x & mask)
+      res ++;
+  }
+  return res;
+}
+</code_c>
+
+<hr/>
+<h3>ceil</h3>
+returns smallest integer not less than a scalar or each vector component.<br/>
+Returns the ceiling or smallest integer not less than a scalar or each vector component.
+<h4>Reference implementation</h4>
+ceil for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float ceil(float v)
+{
+  return -floor(-v);
+}
+</code_c>
+
+<hr/>
+<h3>clamp</h3>
+returns smallest integer not less than a scalar or each vector component.<br/>
+Returns x clamped to the range [a,b] as follows:<br/>
+    1) Returns a if x is less than a; else<br/>
+    2) Returns b if x is greater than b; else<br/>
+    3) Returns x otherwise.<br/>
+For vectors, the returned vector contains the clamped result of each element of the vector x clamped using the respective element of vectors a and b.
+<h4>Reference implementation</h4>
+clamp for float scalars could be implemented like this.<br/><br/>
+<code_c>
+float clamp(float x, float a, float b)
+{
+  return max(a, min(b, x));
+}
+</code_c>
+
+<hr/>
+<h3>clip</h3>
+conditionally kill a pixel before output<br/>
+kills the current pixel output if any component of the given vector, or the given scalar, is negative
+<h4>Reference implementation</h4>
+clip is equivalent to<br/><br/>
+<code_c>
+void clip(float4 x)
+{
+  if (any(x < 0))
+    discard;
+}
+</code_c>
+
+<hr/>
+<h3>cos</h3>
+returns cosine of scalars and vectors.<br/>
+Returns the cosine of a in radians. The return value is in the range [-1,+1].<br/>
+For vectors, the returned vector contains the cosine of each element of the input vector.
+<h4>Reference implementation</h4>
+cos is best implemented as a native cosine instruction, however cos for a float scalar could be implemented by an approximation like this.<br/><br/>
+<code_c>
+cos(float a)
+{
+  /* C simulation gives a max absolute error of less than 1.8e-7 */
+  const float4 c0 = float4( 0.0,            0.5,
+                            1.0,            0.0            );
+  const float4 c1 = float4( 0.25,          -9.0,
+                            0.75,           0.159154943091 );
+  const float4 c2 = float4( 24.9808039603, -24.9808039603,
+                           -60.1458091736,  60.1458091736  );
+  const float4 c3 = float4( 85.4537887573, -85.4537887573,
+                           -64.9393539429,  64.9393539429  );
+  const float4 c4 = float4( 19.7392082214, -19.7392082214,
+                           -1.0,            1.0            );
+
+  /* r0.x = cos(a) */
+  float3 r0, r1, r2;
+
+  r1.x  = c1.w * a;                       // normalize input
+  r1.y  = frac( r1.x );                   // and extract fraction
+  r2.x  = (float) ( r1.y < c1.x );        // range check: 0.0 to 0.25
+  r2.yz = (float2) ( r1.yy >= c1.yz );    // range check: 0.75 to 1.0
+  r2.y  = dot( r2, c4.zwz );              // range check: 0.25 to 0.75
+  r0    = c0.xyz - r1.yyy;                // range centering
+  r0    = r0 * r0;
+  r1    = c2.xyx * r0 + c2.zwz;           // start power series
+  r1    =     r1 * r0 + c3.xyx;
+  r1    =     r1 * r0 + c3.zwz;
+  r1    =     r1 * r0 + c4.xyx;
+  r1    =     r1 * r0 + c4.zwz;
+  r0.x  = dot( r1, -r2 );                 // range extract
+
+  return r0.x;
+}
+</code_c>
+
+<hr/>
+<h3>cosh</h3>
+returns hyperbolic cosine of scalars and vectors.<br/>
+Returns the hyperbolic cosine of a.<br/>
+For vectors, the returned vector contains the hyperbolic cosine of each element of the input vector.
+<h4>Reference implementation</h4>
+cosh for a scalar float could be implemented like this.<br/><br/>
+<code_c>
+float cosh(float x)
+{
+  return 0.5 * (exp(x)+exp(-x));
+}
+</code_c>
+
+<hr/>
+<h3>cross</h3>
+returns the cross product of two three-component vectors<br/>
+Returns the cross product of three-component vectors a and b. The result is a three-component vector.
+<h4>Reference implementation</h4>
+cross for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 cross(float3 a, float3 b)
+{
+  return a.yzx * b.zxy - a.zxy * b.yzx;
+}
+</code_c>
+
+<hr/>
+<h3>ddx</h3>
+returns approximate partial derivative with respect to window-space X<br/>
+Returns approximate partial derivative of a with respect to the window-space (horizontal) x coordinate.<br/>
+For vectors, the returned vector contains the approximate partial derivative of each element of the input vector.<br/>
+This function is only available in fragment program profiles (but not all of them).<br/>
+The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent horizontal fragment in the quad-fragment.<br/>
+The partial derivative computation may incorrect when ddx is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
+The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
+<h4>Reference implementation</h4>
+ddx is not expressible in code but can be implemented on a texture by sampling one pixel to the right (or left) and subtracting it from the current pixel
+
+<hr/>
+<h3>ddy</h3>
+returns approximate partial derivative with respect to window-space Y<br/>
+Returns approximate partial derivative of a with respect to the window-space (vertical) y coordinate.<br/>
+For vectors, the returned vector contains the approximate partial derivative of each element of the input vector.<br/>
+This function is only available in fragment program profiles (but not all of them).<br/>
+The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent horizontal fragment in the quad-fragment.<br/>
+The partial derivative computation may incorrect when ddy is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
+The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
+<h4>Reference implementation</h4>
+ddy is not expressible in code but can be implemented on a texture by sampling one pixel to the right (or left) and subtracting it from the current pixel
+
+<hr/>
+<h3>degrees</h3>
+converts values of scalars and vectors from radians to degrees<br/>
+Returns the scalar or vector converted from radians to degrees.<br/>
+For vectors, the returned vector contains each element of the input vector converted from radians to degrees.
+<h4>Reference implementation</h4>
+degrees for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float degrees(float a)
+{
+  return 57.29577951 * a;
+}
+</code_c>
+
+<hr/>
+<h3>determinant</h3>
+return the scalar determinant of a square matrix<br/>
+Returns the determinant of the square matrix A.
+<h4>Reference implementation</h4>
+The various determinant functions can be implemented like this:<br/><br/>
+<code_c>
+float determinant(float1x1 A)
+{
+  return A._m00;
+}
+float determinant(float2x2 A)
+{
+  return A._m00*A._m11 - A._m01*A._m10;
+}
+float determinant(float3x3 A)
+{
+  return dot(A._m00_m01_m02,
+             A._m11_m12_m10 * A._m22_m20_m21
+           - A._m12_m10_m11 * A._m21_m22_m20);
+}
+float determinant(float4x4 A) {
+  return dot(float4(1,-1,1,-1) * A._m00_m01_m02_m03,
+               A._m11_m12_m13_m10*(  A._m22_m23_m20_m21*A._m33_m30_m31_m32
+                                   - A._m23_m20_m21_m22*A._m32_m33_m30_m31)
+             + A._m12_m13_m10_m11*(  A._m23_m20_m21_m22*A._m31_m32_m33_m30
+                                   - A._m21_m22_m23_m20*A._m33_m30_m31_m32)
+             + A._m13_m10_m11_m12*(  A._m21_m22_m23_m20*A._m32_m33_m30_m31
+                                   - A._m22_m23_m20_m21*A._m31_m32_m33_m30));
+}
+</code_c>
+
+<hr/>
+<h3>distance</h3>
+return the Euclidean distance between two points<br/>
+Returns the Euclidean distance from a first point pt1 to a second point pt2.
+<h4>Reference implementation</h4>
+distance for a float3 vector could be implemented like this.<br/><br/>
+<code_c>
+float distance(float3 pt1, float3 pt2)
+{
+  float3 v = vt2 - pt1;
+  return sqrt(dot(v,v));
+}
+</code_c>
+
+<hr/>
+<h3>dot</h3>
+returns the scalar dot product of two vectors<br/>
+Returns the scalar dot product of two same-typed vectors a and b.
+<h4>Reference implementation</h4>
+dot for float4 vectors could be implemented this way:<br/><br/>
+<code_c>
+float dot(float4 a, float4 b)
+{
+  return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+}
+</code_c>
+
+<hr/>
+<h3>exp</h3>
+returns the base-e exponential of scalars and vectors<br/>
+Returns the base-e exponential a.<br/>
+For vectors, the returned vector contains the base-e exponential of each element of the input vector.
+<h4>Reference implementation</h4>
+<code_c>
+float3 exp(float3 a)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = exp(a[i]);  // this is the ANSI C standard library exp()
+  }
+  return rv;
+}
+</code_c>
+
+<hr/>
+<h3>exp2</h3>
+returns the base-2 exponential of scalars and vectors<br/>
+Returns the base-2 exponential a.<br/>
+For vectors, the returned vector contains the base-2 exponential of each element of the input vector.
+<h4>Reference implementation</h4>
+<code_c>
+float3 exp2(float3 a)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = exp2(a[i]);  // this is the ANSI C standard library exp2()
+  }
+  return rv;
+}
+</code_c>
+
+<hr/>
+<h3>faceforward</h3>
+returns a normal as-is if a vertex's eye-space position vector points in the opposite direction of a geometric normal, otherwise return the negated version of the normal<br/>
+Returns a (peturbed) normal as-is if a vertex's eye-space position vector points in the opposite direction of a geometric normal, otherwise return the negated version of the (peturbed) normal<br/>
+Mathematically, if the dot product of I and Ng is negative, N is returned unchanged; otherwise -N is returned.<br/>
+This function is inspired by a RenderMan funciton of the same name though the RenderMan version has only two parameters.
+<h4>Reference implementation</h4>
+faceforward for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 faceforward( float3 N, float3 I, float Ng )
+{
+  return dot(I, Ng) < 0 ? N : -N;
+}
+</code_c>
+
+<hr/>
+<h3>asint</h3>
+returns the 32-bit integer representation of an IEEE 754 floating-point scalar or vector<br/>
+Returns a representation of the specified floating-point scalar value or vector values according to the IEEE 754 floating-point "single format" bit layout.<br/>
+Not-A-Number (NaN) floating-point values are cannonicalized to the integer value 0x7fc00000 regardless of the specific NaN encoding. The sign bit of the NaN is discarded.<br/>
+This function is based on Java's jave.lang.Float method of the same name. See:<br/>
+  http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html
+<h4>Reference implementation</h4>
+asint operates consistent with the following ANSI C code:<br/><br/>
+<code_c>
+int asint(float  x)
+{
+  union {
+    float f;  // assuming 32-bit IEEE 754 single-precision
+    int i;    // assuming 32-bit 2's complement int
+  } u;
+
+  if (isnan(x)) {
+    return 0x7fc00000;
+  } else {
+    u.f = x;
+    return u.i;
+  }
+}
+</code_c>
+
+<hr/>
+<h3>floor</h3>
+returns largest integer not greater than a scalar or each vector component.<br/>
+Returns the floor or largest integer not greater than a scalar or each vector component.
+<h4>Reference implementation</h4>
+floor for a float3 vector could be implemented like this.<br/><br/>
+<code_c>
+float3 floor(float3 v)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = v[i] - frac(v[i]);
+  }
+  return rv;
+}
+</code_c>
+
+<hr/>
+<h3>fmod</h3>
+returns the remainder of x/y with the same sign as x<br/>
+fmod returns the remainder of x divided by y with the same sign as x. If y is zero, the result is implementation-defined because of division by zero.<br/>
+For vectors, the returned vector contains the signed remainder of each element of the input vector.
+<h4>Reference implementation</h4>
+fmod for an float2 vector could be implemented as:<br/><br/>
+<code_c>
+float2 fmod(float2 a, float2 b)
+{
+  float2 c = frac(abs(a/b))*abs(b);
+  return (a < 0) ? -c : c;   /* if ( a < 0 ) c = 0-c */
+}
+</code_c>
+
+<hr/>
+<h3>frac</h3>
+returns the fractional portion of a scalar or each vector component.<br/>
+Returns the fractional portion of a scalar or each vector component.
+<h4>Reference implementation</h4>
+frac for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float frac(float v)
+{
+  return v - floor(v);
+}
+</code_c>
+
+<hr/>
+<h3>frexp</h3>
+splits scalars and vectors into normalized fraction and a power of 2<br/>
+This function decomposes x into two parts: a mantissa between 0.5 and 1 (returned by the function) and an exponent output as e.<br/>
+If the value x is zero, both parts of the result are zero.<br/>
+For vectors, the returned vector contains the mantissa of each element of the input vector and the output vector contains the exponent of each element of the input vector.
+<h4>Reference implementation</h4>
+The example below is not legal Cg because it uses the & address-of operator not supported by Cg in order to call the ANSI C frexp routine.<br/><br/>
+<code_c>
+float3 frexp(float3 x, out float3 e)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    float eout;
+
+    rv[i] = frexp(a[i], &eout);  // this is the ANSI C standard library frexp()
+    e[i] = eout;
+  }
+  return rv;
+}
+</code_c>
+
+<hr/>
+<h3>fwidth</h3>
+returns sum of approximate window-space partial derivatives magnitudes<br/>
+Returns sum of the absolute values of each approximate partial derivative of a with respect to both the window-space (horizontal) x and (vertical) I&lt;y) coordinate.<br/>
+For vectors, the returned vector contains the sum of partial derivative magnitudes of each element of the input vector.<br/>
+This function can be used to approximate the fragment width (hence the name "fwidth") for level-of-detail computations dependent on change in window-space.<br/>
+This function is only available in fragment program profiles (but not all of them).<br/>
+The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent horizontal fragment in the quad-fragment.<br/>
+The partial derivative computation may incorrect when fwidth is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
+The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
+<h4>Reference implementation</h4>
+fmod for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 fwidth(float3 a)
+{
+  return abs(ddx(a)) + abs(ddy(a));
+}
+</code_c>
+
+<hr/>
+<h3>asfloat</h3>
+returns the float value corresponding to a given bit represention.of a scalar int value or vector of int values<br/>
+Returns the IEEE 754 float scalar value or vector values corresponding to a given 32-bit integer bit represention for a scalar int value or vector of int values.<br/>
+This function is based on Java's jave.lang.Float method of the same name. See:<br/>
+  http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html<br/>
+The compiler can typically optimize asfloat so it has no instruction cost.
+<h4>Reference implementation</h4>
+asfloat operates consistent with the following ANSI C code:<br/><br/>
+<code_c>
+float asfloat(int x)
+{
+  union {
+    float f;  // assuming 32-bit IEEE 754 single-precision
+    int i;    // assuming 32-bit 2's complement int
+  } u;
+
+  u.i = x;
+  return u.f;
+}
+</code_c>
+
+<hr/>
+<h3>inverse</h3>
+return the inverse matrix of a matrix<br/>
+Returns the inverse of the matrix A.
+<h4>Reference implementation</h4>
+inverse for a float2x2 matrix can be implemented like this:<br/><br/>
+<code_c>
+float2x2 inverse(float2x2 A)
+{
+  float2x2 C;
+
+  float det = determinant(A);
+  C[0] = A._m11;
+  C[1] = -A._m01;
+  C[2] = -A._m10;
+  C[3] = A._m00;
+
+  return C / det;
+}
+</code_c>
+
+<hr/>
+<h3>isfinite</h3>
+test whether or not a scalar or each vector component is a finite value<br/>
+Returns whether or not a scalar or each vector component is a finite value. Infinity and not-a-number (NaN) values are not finite.
+<h4>Reference implementation</h4>
+isfinite for float3 vectors could be implemented like this.<br/><br/>
+<code_c>
+bool3 isfinite(float3 s)
+{
+  // By IEEE 754 rule, 2*Inf equals Inf
+  return (s == s) && ((s == 0) || (s != 2*s));
+}
+</code_c>
+
+<hr/>
+<h3>isnan</h3>
+test whether or not a scalar or each vector component is not-a-number<br/>
+Returns whether or not a scalar or each vector component is not-a-number (NaN) Finite and infinite values are not NaN.
+<h4>Reference implementation</h4>
+isnan for float3 vectors could be implemented like this.<br/><br/>
+<code_c>
+bool3 isnan(float3 s)
+{
+  // By IEEE 754 rule, NaN is not equal to NaN
+  return s != s;
+}
+</code_c>
+
+<hr/>
+<h3>ldexp</h3>
+returns x times 2 rained to n<br/>
+ldexp returns x times 2 raised to the power n.
+<h4>Reference implementation</h4>
+ldexp for float2 vectors x and n could be implemented as:<br/><br/>
+<code_c>
+float2 ldexp(float2 x, float2 n)
+{
+  return x * exp2(n);
+}
+</code_c>
+
+<hr/>
+<h3>length</h3>
+return scalar Euclidean length of a vector<br/>
+Returns the Euclidean length of a vector.
+<h4>Reference implementation</h4>
+length for a float3 vector could be implemented like this.<br/><br/>
+<code_c>
+float length(float3 v)
+{
+  return sqrt(dot(v,v));
+}
+</code_c>
+
+<hr/>
+<h3>lerp</h3>
+returns linear interpolation of two scalars or vectors based on a weight<br/>
+Returns the linear interpolation of a and b based on weight w.<br/>
+a and b are either both scalars or both vectors of the same length. The weight w may be a scalar or a vector of the same length as a and b. w can be any value (so is not restricted to be between zero and one); if w has values outside the [0,1] range, it actually extrapolates.<br/>
+lerp returns a when w is zero and returns b when w is one.
+<h4>Reference implementation</h4>
+lerp for float3 vectors for a and b and a float w could be implemented like this:<br/><br/>
+<code_c>
+float3 lerp(float3 a, float3 b, float w)
+{
+  return a + w*(b-a);
+}
+</code_c>
+
+<hr/>
+<h3>log</h3>
+returns the natural logarithm of scalars and vectors<br/>
+Returns the natural logarithm a.<br/>
+For vectors, the returned vector contains the natural logarithm of each element of the input vector.
+<h4>Reference implementation</h4>
+<code_c>
+float3 log(float3 a)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = log(a[i]);  // this is the ANSI C standard library log()
+  }
+  return rv;
+}
+</code_c>
+log is typically implemented with a native base-2 logarithm instruction.
+
+<hr/>
+<h3>log10</h3>
+returns the base-10 logarithm of scalars and vectors<br/>
+Returns the base-10 logarithm a.<br/>
+For vectors, the returned vector contains the base-10 logarithm of each element of the input vector.
+<h4>Reference implementation</h4>
+<code_c>
+float3 log10(float3 a)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = log10(a[i]);  // this is the ANSI C standard library log10()
+  }
+  return rv;
+}
+</code_c>
+log10 is typically implemented with a native base-10 logarithm instruction.
+
+<hr/>
+<h3>log2</h3>
+returns the base-2 logarithm of scalars and vectors<br/>
+Returns the base-2 logarithm a.<br/>
+For vectors, the returned vector contains the base-2 logarithm of each element of the input vector.
+<h4>Reference implementation</h4>
+<code_c>
+float3 log2(float3 a)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = log2(a[i]);  // this is the ANSI C standard library log2()
+  }
+  return rv;
+}
+</code_c>
+
+<hr/>
+<h3>max</h3>
+returns the maximum of two scalars or each respective component of two vectors<br/>
+Returns the maximum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b. The result is a three-component vector.
+<h4>Reference implementation</h4>
+max for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 max(float3 a, float3 b)
+{
+  return float3(a.x > b.x ? a.x : b.x,
+                a.y > b.y ? a.y : b.y,
+                a.z > b.z ? a.z : b.z);
+}
+</code_c>
+
+<hr/>
+<h3>min</h3>
+returns the minimum of two scalars or each respective component of two vectors<br/>
+Returns the minimum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b. The result is a three-component vector.
+<h4>Reference implementation</h4>
+min for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 min(float3 a, float3 b)
+{
+  return float3(a.x < b.x ? a.x : b.x,
+                a.y < b.y ? a.y : b.y,
+                a.z < b.z ? a.z : b.z);
+}
+</code_c>
+
+<hr/>
+<h3>modf</h3>
+decompose a float into integer and fractional parts<br/>
+modf returns the integer and fractional parts of x.
+
+<hr/>
+<h3>mul</h3>
+multiply a matrix by a column vector, row vector by a matrix, or matrix by a matrix<br/>
+Returns the vector result of multiplying a matrix M by a column vector v; a row vector v by a matrix M; or a matrix A by a second matrix B.<br/>
+The following are algebrically equal (if not necessarily numerically equal):<br/>
+mul(M,v) == mul(v, tranpose(M))<br/>
+mul(v,M) == mul(tranpose(M), v)
+<h4>Reference implementation</h4>
+mul for a float4x3 matrix by a float3 column vector could be implemented this way:<br/><br/>
+<code_c>
+float4 mul(float4x3 M, float3 v)
+{
+  float4 r;
+
+  r.x = dot( M._m00_m01_m02, v );
+  r.y = dot( M._m10_m11_m12, v );
+  r.z = dot( M._m20_m21_m22, v );
+  r.w = dot( M._m30_m31_m32, v );
+
+  return r;
+}
+</code_c>
+
+<hr/>
+<h3>normalize</h3>
+normalizes a vector<br/>
+Returns the normalized version of a vector, meaning a vector in the same direction as the original vector but with a Euclidean length of one.
+<h4>Reference implementation</h4>
+normalize for a float3 vector could be implemented like this.<br/><br/>
+<code_c>
+float3 normalize(float3 v)
+{
+  return rsqrt(dot(v,v))*v;
+}
+</code_c>
+
+<hr/>
+<h3>pow</h3>
+returns x to the y-th power of scalars and vectors<br/>
+Returns x to the power y.<br/>
+For vectors, the returned vector contains the power of each element of the base vector raised to the respective element of the exponent vector.
+<h4>Reference implementation</h4>
+pow for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 pow(float3 x, float3 y)
+{
+  float3 rv;
+
+  for (int i=0; i<3; i++) {
+    rv[i] = exp(x[i] * log(y[i]));
+  }
+  return rv;
+}
+</code_c>
+
+<hr/>
+<h3>radians</h3>
+converts values of scalars and vectors from degrees to radians<br/>
+Returns the scalar or vector converted from degrees to radians.<br/>
+For vectors, the returned vector contains each element of the input vector converted from degrees to radians.
+<h4>Reference implementation</h4>
+radians for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float radians(float a)
+{
+  return 0.017453292 * a;
+}
+</code_c>
+
+<hr/>
+<h3>reflect</h3>
+returns the reflectiton vector given an incidence vector and a normal vector.<br/>
+Returns the reflectiton vector given an incidence vector i and a normal vector n. The resulting vector is the identical number of components as the two input vectors.<br/>
+The normal vector n should be normalized. If n is normalized, the output vector will have the same length as the input incidence vector i.
+<h4>Reference implementation</h4>
+reflect for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 reflect( float3 i, float3 n )
+{
+  return i - 2.0 * n * dot(n,i);
+}
+</code_c>
+
+<hr/>
+<h3>refract</h3>
+computes a refraction vector.<br/>
+Returns a refraction vector given an incidence vector, a normal vector for a surface, and a ratio of indices of refraction at the surface's interface.<br/>
+The incidence vector i and normal vector n should be normalized.
+<h4>Reference implementation</h4>
+reflect for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 refract( float3 i, float3 n, float eta )
+{
+  float cosi = dot(-i, n);
+  float cost2 = 1.0f - eta * eta * (1.0f - cosi*cosi);
+  float3 t = eta*i + ((eta*cosi - sqrt(abs(cost2))) * n);
+  return t * (float3)(cost2 > 0);
+}
+</code_c>
+
+<hr/>
+<h3>round</h3>
+returns the rounded value of scalars or vectors<br/>
+Returns the rounded value of a scalar or vector.<br/>
+For vectors, the returned vector contains the rounded value of each element of the input vector.<br/>
+The round operation returns the nearest integer to the operand. The value returned by round() if the fractional portion of the operand is 0.5 is profile dependent. On older profiles without built-in round() support, round-to-nearest up rounding is used. On profiles newer than fp40/vp40, round-to-nearest even is used.
+<h4>Reference implementation</h4>
+round for float could be implemented this way:<br/><br/>
+<code_c>
+// round-to-nearest even profiles
+float round(float a)
+{
+  float x = a + 0.5;
+  float f = floor(x);
+  float r;
+  if (x == f) {
+    if (a > 0)
+      r = f - fmod(f, 2);
+    else
+      r = f + fmod(f, 2);
+  } else
+    r = f;
+  return r;
+}
+// round-to-nearest up profiles
+float round(float a)
+{
+  return floor(x + 0.5);
+}
+</code_c>
+
+<hr/>
+<h3>rsqrt</h3>
+returns reciprocal square root of scalars and vectors.<br/>
+Returns an approximation to the reciprocal square root of a.<br/>
+For vectors, the returned vector contains the reciprocal square root of each element of the input vector.<br/>
+The reciprocal square root of zero is ideally infinity. The square root of negative values ideally returns NaN (Not a Number).
+<h4>Reference implementation</h4>
+rsqrt is best implemented as a native reciprocal square root instruction, however rsqrt may be implemented via a pow function:<br/><br/>
+<code_c>
+float3 rsqrt(float3 a)
+{
+  return pow(a, -0.5);
+}
+</code_c>
+
+<hr/>
+<h3>saturate</h3>
+returns smallest integer not less than a scalar or each vector component.<br/>
+Returns x saturated to the range [0,1] as follows:<br/>
+    1) Returns 0 if x is less than 0; else<br/>
+    2) Returns 1 if x is greater than 1; else<br/>
+    3) Returns x otherwise.<br/>
+For vectors, the returned vector contains the saturated result of each element of the vector x saturated to [0,1].
+<h4>Reference implementation</h4>
+saturate for float scalars could be implemented like this.<br/><br/>
+<code_c>
+float saturate(float x)
+{
+  return max(0, min(1, x));
+}
+</code_c>
+
+<hr/>
+<h3>sign</h3>
+returns sign of scalar or each vector component.<br/>
+Returns positive one, zero, or negative one for each of the components of x based on the component's sign.<br/>
+    1) Returns -1 component if the respective component of x is negative.<br/>
+    2) Returns 0 component if the respective component of x is zero.<br/>
+    3) Returns 1 component if the respective component of x is positive.<br/>
+    4) Ideally, NaN returns NaN.
+<h4>Reference implementation</h4>
+sign for float3 could be implemented like this.<br/><br/>
+<code_c>
+float3 sign(float x)
+{
+  float3 val = a > 0;
+  return val - (a < 0);
+}
+</code_c>
+
+<hr/>
+<h3>sin</h3>
+returns sine of scalars and vectors.<br/>
+Returns the sine of a in radians. The return value is in the range [-1,+1].<br/>
+For vectors, the returned vector contains the sine of each element of the input vector.
+<h4>Reference implementation</h4>
+sin is best implemented as a native sine instruction, however sin for a float scalar could be implemented by an approximation like this.<br/><br/>
+<code_c>
+float sin(float a)
+{
+  /* C simulation gives a max absolute error of less than 1.8e-7 */
+  float4 c0 = float4( 0.0,            0.5,
+                      1.0,            0.0            );
+  float4 c1 = float4( 0.25,          -9.0,
+                      0.75,           0.159154943091 );
+  float4 c2 = float4( 24.9808039603, -24.9808039603,
+                     -60.1458091736,  60.1458091736  );
+  float4 c3 = float4( 85.4537887573, -85.4537887573,
+                     -64.9393539429,  64.9393539429  );
+  float4 c4 = float4( 19.7392082214, -19.7392082214,
+                     -1.0,            1.0            );
+
+  /* r0.x = sin(a) */
+  float3 r0, r1, r2;
+
+  r1.x  = c1.w * a - c1.x;                // only difference from cos!
+  r1.y  = frac( r1.x );                   // and extract fraction
+  r2.x  = (float) ( r1.y < c1.x );        // range check: 0.0 to 0.25
+  r2.yz = (float2) ( r1.yy >= c1.yz );    // range check: 0.75 to 1.0
+  r2.y  = dot( r2, c4.zwz );              // range check: 0.25 to 0.75
+  r0    = c0.xyz - r1.yyy;                // range centering
+  r0    = r0 * r0;
+  r1    = c2.xyx * r0 + c2.zwz;           // start power series
+  r1    =     r1 * r0 + c3.xyx;
+  r1    =     r1 * r0 + c3.zwz;
+  r1    =     r1 * r0 + c4.xyx;
+  r1    =     r1 * r0 + c4.zwz;
+  r0.x  = dot( r1, -r2 );                 // range extract
+
+  return r0.x;
+}
+</code_c>
+
+<hr/>
+<h3>sincos</h3>
+returns sine of scalars and vectors.<br/>
+Outputs to s the sine of a in radians, and outputs to c the cosine of a in radians. The output values are in the range [-1,+1].<br/>
+For vectors, the output vectors contains the sine or cosine respectively of each element of the input vector.
+<h4>Reference implementation</h4>
+sin is best implemented as a native sine instruction, however sin for a float scalar could be implemented by an approximation like this.<br/><br/>
+<code_c>
+void sincos(float3 a, out float3 s, float3 out c)
+{
+  int i;
+
+  for (i=0; i<3; i++) {
+    s[i] = sin(a[i]);
+    c[i] = cos(a[i]);
+  }
+}
+</code_c>
+
+<hr/>
+<h3>sinh</h3>
+returns hyperbolic sine of scalars and vectors.<br/>
+Returns the hyperbolic sine of a.<br/>
+For vectors, the returned vector contains the hyperbolic sine of each element of the input vector.
+<h4>Reference implementation</h4>
+sinh for a scalar float could be implemented like this.<br/><br/>
+<code_c>
+float sinh(float x)
+{
+  return 0.5 * (exp(x)-exp(-x));
+}
+</code_c>
+
+<hr/>
+<h3>smoothstep</h3>
+interpolate smoothly between two input values based on a third<br/>
+Interpolates smoothly from 0 to 1 based on x compared to a and b.<br/>
+    1) Returns 0 if x < a < b or x > a > b<br/>
+    1) Returns 1 if x < b < a or x > b > a<br/>
+    3) Returns a value in the range [0,1] for the domain [a,b].<br/>
+The slope of smoothstep(a,b,a) and smoothstep(a,b,b) is zero.<br/>
+For vectors, the returned vector contains the smooth interpolation of each element of the vector x.
+<h4>Reference implementation</h4>
+smoothstep for float scalars could be implemented this way:<br/><br/>
+<code_c>
+float smoothstep(float a, float b, float x)
+{
+    float t = saturate((x - a)/(b - a));
+    return t*t*(3.0 - (2.0*t));
+}
+</code_c>
+
+<hr/>
+<h3>sqrt</h3>
+returns square root of scalars and vectors.<br/>
+Returns the square root of a.<br/>
+For vectors, the returned vector contains the square root of each element of the input vector.<br/>
+The square root of zero is zero.<br/>
+Ideally, the square root of negative values returns NaN (Not a Number).<br/>
+sqrt often implemented as the reciprocal of a reciporcal squrare root approximation in older profiles.
+<h4>Reference implementation</h4>
+sqrt is best implemented as a native square root instruction, however sqrt may be implemented via a rsqrt function:<br/><br/>
+<code_c>
+float3 sqrt(float3 a)
+{
+  return 1.0 / rsqrt(a);
+}
+</code_c>
+
+<hr/>
+<h3>step</h3>
+implement a step function returning either zero or one<br/>
+Implements a step function returning one for each component of x that is greater than or equal to the corresponding component in the reference vector a, and zero otherwise.
+<h4>Reference implementation</h4>
+step for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 step(float3 a, float3 x)
+{
+  return x >= a;
+}
+</code_c>
+
+<hr/>
+<h3>tan</h3>
+returns tangent of scalars and vectors.<br/>
+Returns the tangent of a in radians.<br/>
+For vectors, the returned vector contains the tangent of each element of the input vector.
+<h4>Reference implementation</h4>
+tan can be implemented in terms of the sin and cos functions like this:<br/><br/>
+<code_c>
+float tan(float a) {
+  float s, c;
+  sincos(a, s, c);
+  return s / c;
+}
+</code_c>
+
+<hr/>
+<h3>tanh</h3>
+returns hyperbolic tangent of scalars and vectors.<br/>
+Returns the hyperbolic tangent of a.<br/>
+For vectors, the returned vector contains the hyperbolic tangent of each element of the input vector.
+<h4>Reference implementation</h4>
+tanh for a scalar float could be implemented like this.<br/><br/>
+<code_c>
+float tanh(float x)
+{
+  float exp2x = exp(2*x);
+  return (exp2x - 1) / (exp2x + 1);
+}
+</code_c>
+
+<hr/>
+<h3>transpose</h3>
+returns transpose matrix of a matrix<br/>
+Returns the transpose of the matrix A.
+<h4>Reference implementation</h4>
+transpose for a float4x3 matrix can be implemented like this:<br/><br/>
+<code_c>
+float4x3 transpose(float3x4 A)
+{
+  float4x3 C;
+
+  C[0] = A._m00_m10_m20;
+  C[1] = A._m01_m11_m21;
+  C[2] = A._m02_m12_m22;
+  C[3] = A._m03_m13_m23;
+
+  return C;
+}
+</code_c>
+
+<hr/>
+<h3>trunc</h3>
+returns largest integer not greater than a scalar or each vector component.<br/>
+Returns the integral value nearest to but no larger in magnitude than x.
+<h4>Reference implementation</h4>
+trunc for a float3 vector could be implemented like this.<br/><br/>
+<code_c>
+float3 trunc(float3 v)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    float x = v[i];
+
+    rv[i] = x < 0 ? -floor(-x) : floor(x);
+  }
+  return rv;
+}
+</code_c>
+
+<hr/>
+<h3>reversebits</h3>
+Reverses the order of the bits, per component.
+
+<hr/>
+<h3>rcp</h3>
+Calculates a fast, approximate, per-component reciprocal.
+
+<hr/>
+<h3>mad</h3>
+Performs an arithmetic multiply/add operation on three values.
+
+
+
+
     <br />
     <script>
-        document.querySelectorAll("code_c").forEach(el =>
+    document.querySelectorAll("code_c").forEach(el =>
+    {
+        const esc = s => s.replace(/[&<>]/g, c => c == "&" ? "&amp;" : c == "<" ? "&lt;" : "&gt;");
+        const store = [];
+
+        // 0) Find lines marked with @, remember them, and strip the @
+        const marked = [];
+        let src = el.textContent.trim().split("\n").map((line, i) =>
         {
-            const esc = s => s.replace(/[&<>]/g, c => c == "&" ? "&amp;" : c == "<" ? "&lt;" : "&gt;");
-            const store = [];
+            const m = line.match(/^(\s*)@/);
+            if (m) { marked[i] = true; return m[1] + line.slice(m[0].length); }
+            return line;
+        }).join("\n");
 
-            // 1) Protect strings & comments with tokens
-            let src = el.textContent.replace(
-                /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
-                m =>
-                {
-                    store.push(m);
-                    return "__TOK" + (store.length - 1) + "__"; // <-- no \u here
-                }
-            );
-
-            // 2) Escape HTML
-            src = esc(src);
-
-            // 3) Split by tokens; highlight only non-token segments
-            const parts = src.split(/__TOK(\d+)__/); // <-- match our __TOKN__ markers
-
-            for (let i = 0; i < parts.length; i += 2)
+        // 1) Protect strings & comments with tokens
+        src = src.replace(
+            /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
+            m =>
             {
-                let s = parts[i];
-                s = s.replace(/(^|\n)(\s*#\s*\w+)/g, '$1<span class=pp>$2</span>');                               // preproc
-                s = s.replace(/(#\s*include\s+)&lt;([^&]+)&gt;/g, '$1<span class=hd>&lt;$2&gt;</span>');           // <header>
-                s = s.replace(/\b(0x[\da-fA-F]+|\d+(?:\.\d+)?(?:ll|LL|u|U|l|L|f|F)?)\b/g, '<span class=nu>$1</span>'); // numbers
-                s = s.replace(/\b(int|int2|int3|int4|char|float|float2|float3|float4|sampler2D|SamplerState|Texture2D|double|void|long|short|unsigned|signed|size_t|ssize_t|uint\d*_t|int\d*_t|bool)\b/g, '<span class=ty>$1</span>');
-                s = s.replace(/\b(if|else|for|while|do|switch|case|Blend|ZTest|ZWrite|Cull|default|break|continue|return|struct|typedef|enum|static|const|volatile|extern|register|goto|sizeof)\b/g, '<span class=kw>$1</span>');
-                s = s.replace(/\b(tex2D|abs|UnityObjectToWorldNormal|sign|max|min|pow|normalize|UNITY_INITIALIZE_OUTPUT|mul|Sample|SampleLevel|SampleBias|SampleGrad|Load|tex2DARRAY|tex3D|texCUBE|texCUBEARRAY|Enum|Toggle|Space|IntRange|PowerSlider|tex2Dgrad|tex2Dbias|tex2Dlod|Range|2D|Color|Header|Float|NoScaleOffset|MainColor|HideInInspector|HDR|Gamma|KeywordEnum|dot|frac)\b/g, '<span class=fn>$1</span>');
-                parts[i] = s;
+                store.push(m);
+                return "__TOK" + (store.length - 1) + "__";
             }
+        );
 
-            // 4) Rebuild while restoring protected chunks
-            let out = "";
-            for (let i = 0; i < parts.length; i++)
+        // 2) Escape HTML
+        src = esc(src);
+
+        // 3) Split by tokens; highlight only non-token segments
+        const parts = src.split(/__TOK(\d+)__/);
+
+        for (let i = 0; i < parts.length; i += 2)
+        {
+            let s = parts[i];
+            s = s.replace(/(^|\n)([ \t]*#[ \t]*\w+)/g, '$1<span class=pp>$2</span>');                          // preproc
+            s = s.replace(/(#\s*include\s+)&lt;([^&]+)&gt;/g, '$1<span class=hd>&lt;$2&gt;</span>');           // <header>
+            s = s.replace(/\b(0x[\da-fA-F]+|\d+(?:\.\d+)?(?:ll|LL|u|U|l|L|f|F)?)\b/g, '<span class=nu>$1</span>'); // numbers
+            s = s.replace(/\b(int|int2|int3|int4|char|float|float2|float3|float4|sampler2D|SamplerState|Texture2D|double|void|long|short|unsigned|signed|size_t|ssize_t|uint\d*_t|int\d*_t|bool)\b/g, '<span class=ty>$1</span>');
+            s = s.replace(/\b(if|else|for|while|do|switch|case|Blend|ZTest|ZWrite|Cull|default|break|continue|return|struct|typedef|enum|static|const|volatile|extern|register|goto|sizeof)\b/g, '<span class=kw>$1</span>');
+            s = s.replace(/\b(tex2D|abs|UnityObjectToWorldNormal|sign|max|min|pow|normalize|UNITY_INITIALIZE_OUTPUT|mul|Sample|SampleLevel|SampleBias|SampleGrad|Load|tex2DARRAY|tex3D|texCUBE|texCUBEARRAY|Enum|Toggle|Space|IntRange|PowerSlider|tex2Dgrad|tex2Dbias|tex2Dlod|Range|2D|Color|Header|Float|NoScaleOffset|MainColor|HideInInspector|HDR|Gamma|KeywordEnum|dot|frac)\b/g, '<span class=fn>$1</span>');
+            parts[i] = s;
+        }
+
+        // 4) Rebuild while restoring protected chunks (one span per line, so multi-line comments don't break step 5)
+        let out = "";
+        for (let i = 0; i < parts.length; i++)
+        {
+            if (i % 2 === 0)
             {
-                if (i % 2 === 0)
-                {
-                    out += parts[i];
-                } else
-                {
-                    const t = store[+parts[i]];
-                    const cls = /^\/[/*]/.test(t) ? 'co' : 'st';
-                    out += `<span class="${cls}">${esc(t)}</span>`;
-                }
+                out += parts[i];
+            } else
+            {
+                const t = store[+parts[i]];
+                const cls = /^\/[/*]/.test(t) ? 'co' : 'st';
+                out += t.split("\n").map(x => `<span class="${cls}">${esc(x)}</span>`).join("\n");
             }
+        }
 
-            el.innerHTML = out.trim();
-        });
-    </script>
+        // 5) Wrap marked lines
+        el.innerHTML = out.split("\n").map((l, i) => marked[i] ? `<span class="added">${l || " "}</span>` : l).join("\n");
+    });
+</script>
 
 
+<script>
+(function ()
+{
+    const toc = document.getElementById("toc");
+    const used = {};
+    let list = null;
 
+    document.querySelectorAll("CustomCenter h2, CustomCenter h3").forEach(h =>
+    {
+        // make an id from the heading text, e.g. "4.8 Fresnel" -> "4-8-fresnel"
+        let id = h.id || h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        if (used[id]) id += "-" + (++used[id]); else used[id] = 1;
+        h.id = id;
+
+        const a = document.createElement("a");
+        a.href = "#" + id;
+        a.textContent = h.textContent.trim();
+
+        if (h.tagName == "H2")
+        {
+            const row = document.createElement("div");
+            row.className = "toc-h2";
+            row.appendChild(a);
+            toc.appendChild(row);
+            list = document.createElement("div");
+            list.className = "toc-h3";
+            toc.appendChild(list);
+        }
+        else if (list)
+        {
+            //if (list.children.length) list.append(" · ");
+            list.appendChild(a);
+        }
+    });
+
+    // the ids didn't exist when the browser first looked for #something, so jump there now
+    // (and again once images have loaded and moved things around)
+    function jump()
+    {
+        const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (t) t.scrollIntoView();
+    }
+    jump();
+    window.addEventListener("load", jump);
+})();
+</script>
 
 
     <code>
@@ -963,7 +3262,7 @@ main();
         
             <hr/>
             <CustomCenter>
-                Last updated 2026-11-21<br/>
+                Last updated 2026-12-20<br/>
                 <br/>
                 If you let me get at you, it's only a matter of time before you end up under my paws or in my beak.<br/>
                 <!--I am best reached on my Discord: <a href="https://discord.gg/ZQpTQYZ">https://discord.gg/ZQpTQYZ</a> <br/>-->
