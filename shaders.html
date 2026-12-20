@@ -147,7 +147,18 @@ code_c .added { display: inline-block; vertical-align: top; min-width: 100%; mar
 #toc a { text-decoration: none; }
 #toc a:hover { text-decoration: underline; }
 .toc-h2 { margin-top: 0.6em; font-weight: bold; }
-.toc-h3 { margin-left: 1.5em; font-size: medium; display: flex; flex-wrap: wrap; gap: 0.2em 1.2em; }
+.toc-h3 { margin-left: 1.5em; font-size: medium; }
+.toc-h3 a { display: block; }
+#toc a.current { font-weight: bold; color:#C4C4C4;}
+
+/* wide screens: table of contents as a sidebar on the left that stays put when scrolling, like wikipedia */
+@media (min-width: 1300px)
+{
+    body { padding-left: 17em; }
+    h2.no-toc { display: none; }
+    #toc { position: fixed; top: 0; left: 0; bottom: 0; width: 25em; box-sizing: border-box; overflow-y: auto; margin: 0; padding: 1em; border: none; border-right: 1px solid var(--main-color); font-size: medium; }
+    #toc::before { content: "Contents"; font-weight: bold; font-size: large; }
+}
 .toc-h3:empty { display: none; }
 
 /* wikipedia-style: main headings underlined, sub-headings separated by spacing only */
@@ -157,6 +168,7 @@ h4 { font-size: 0.9em; margin: 1.2em 0 0.3em; }
 br:has(+ code_c) { display: none; }
 mono { font-family: monospace; }
 
+code_c { margin: 1.0em; }
 
 </style>
 
@@ -1876,7 +1888,7 @@ Shader "LearnSurface/Example"
 
     <br />
     <h2>Unity CG Reference</h2>
-Reference implementations of Unity functions are from Unity's built-in shader source, Copyright (c) 2016 Unity Technologies, <a href="https://opensource.org/license/mit">MIT license</a>.<br/>
+    Reference implementations of Unity functions are from Unity's built-in shader source.
     <h3>Mesh Data Struct (appdata_full)</h3>
     Appdata, or appdata_full, is the struct containing per-vertex data, such as UVs, vertex color, normal, etc.<br />
     <br />
@@ -1910,6 +1922,136 @@ struct SurfaceOutputStandard
 };
     </code_c>
 
+
+None of the per-pixel data below is available by default. You copy it from appdata_full into your own Input struct in vert, then read it in surf. The highlighted lines are what to add to an existing surface shader, and the #pragma needs vertex:vert.<br/>
+<h3>World Position</h3>
+World position of the current pixel or vertex.
+<code_c>
+#pragma surface surf Standard vertex:vert
+
+struct Input
+{
+@    float3 worldPosition;
+};
+
+void vert(inout appdata_full app, out Input input)
+{
+    UNITY_INITIALIZE_OUTPUT(Input, input);
+@    input.worldPosition = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1)).xyz;
+}
+
+void surf(Input input, inout SurfaceOutputStandard o)
+{
+@    o.Albedo = frac(input.worldPosition);
+}
+</code_c>
+
+<h3>World Normal</h3>
+The mesh's normal in world space, before any normal map.<br/>
+<code_c>
+struct Input
+{
+@    float3 vertexNormal;
+};
+
+void vert(inout appdata_full app, out Input input)
+{
+    UNITY_INITIALIZE_OUTPUT(Input, input);
+@    input.vertexNormal = UnityObjectToWorldNormal(app.normal);
+}
+
+void surf(Input input, inout SurfaceOutputStandard o)
+{
+@    // normalize again, blending between vertices makes it shorter
+@    float3 worldNormal = normalize(input.vertexNormal);
+@    o.Emission = worldNormal * 0.5 + 0.5;
+}
+</code_c>
+
+<h3>View Direction</h3>
+3D world Vector pointing from the camera position towards the current pixel being rendered.<br/>
+<code_c>
+struct Input
+{
+@    float3 worldPosition;
+};
+
+void vert(inout appdata_full app, out Input input)
+{
+    UNITY_INITIALIZE_OUTPUT(Input, input);
+@    input.worldPosition = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1)).xyz;
+}
+
+void surf(Input input, inout SurfaceOutputStandard o)
+{
+@    // direction from the camera to this pixel, same as in the World View Dir example
+@    float3 worldViewDir = normalize(input.worldPosition - _WorldSpaceCameraPos);
+@    o.Emission = worldViewDir * 0.5 + 0.5;
+}
+</code_c>
+
+<h3>Texture Coordinates</h3>
+The UVs of the mesh.<br/>
+<code_c>
+struct Input
+{
+@    float2 texcoord;
+};
+
+void vert(inout appdata_full app, out Input input)
+{
+    UNITY_INITIALIZE_OUTPUT(Input, input);
+@    input.texcoord = app.texcoord.xy;
+}
+
+void surf(Input input, inout SurfaceOutputStandard o)
+{
+@    o.Albedo = float3(input.texcoord, 0);
+}
+</code_c>
+
+<h3>Vertex Color</h3>
+The color painted on the mesh's vertices. The first examples use Unity's automatic float4 color : COLOR field instead; this is the same data, copied by hand.<br/>
+<code_c>
+struct Input
+{
+@    float4 vertexColor;
+};
+
+void vert(inout appdata_full app, out Input input)
+{
+    UNITY_INITIALIZE_OUTPUT(Input, input);
+@    input.vertexColor = app.color;
+}
+
+void surf(Input input, inout SurfaceOutputStandard o)
+{
+@    o.Albedo = input.vertexColor.rgb;
+}
+</code_c>
+
+<h3>Screen Position</h3>
+Where the pixel is on the screen, from 0 to 1. ComputeScreenPos takes care of VR's side-by-side eyes.<br/>
+<code_c>
+struct Input
+{
+@    float4 screenPosition;
+};
+
+void vert(inout appdata_full app, out Input input)
+{
+    UNITY_INITIALIZE_OUTPUT(Input, input);
+@    input.screenPosition = ComputeScreenPos(UnityObjectToClipPos(app.vertex));
+}
+
+void surf(Input input, inout SurfaceOutputStandard o)
+{
+@    // divide by w per pixel, not in vert, or it warps across triangles
+@    float2 screenUV = input.screenPosition.xy / input.screenPosition.w;
+@    o.Emission = float3(screenUV, 0);
+}
+</code_c>
+
     <h3>Camera</h3>
     When writing shaders, there are some usful magic variables unity provide, such as the position of the camera in the scene, time, the current object's position, etc.<br />
     <a href="https://docs.unity3d.com/6000.2/Documentation/Manual/SL-UnityShaderVariables.html"> Built-in shader variables reference </a><br />
@@ -1918,13 +2060,13 @@ struct SurfaceOutputStandard
 // World space position of the camera.
 _WorldSpaceCameraPos
 
-// Camera right vector
+// Camera right vector in world space
 mul(unity_CameraToWorld, float4(1, 0, 0, 0)).xyz
 
-// Camera up vector
+// Camera up vector in world space
 mul(unity_CameraToWorld, float4(0, 1, 0, 0)).xyz
 
-// Camera forward vector
+// Camera forward vector in world space
 mul(unity_CameraToWorld, float4(0, 0, 1, 0)).xyz
 
 // "Eye center", position in-between he two eye-cameras when in VR
@@ -1939,18 +2081,19 @@ float3 GetEyeCenter()
     </code_c>
 
     <h3>Object</h3>
+    Static and dynamic batching merge meshes together, and unity_ObjectToWorld becomes the identity matrix for them. Add "DisableBatching" = "True" to the Tags of shaders that use these.<br />
     <code_c>
     
-// World space object position, location of the object
+// World space object position, location of the object in world space
 mul(unity_ObjectToWorld, float4(0, 0, 0, 1))
 
-// Object right vector
+// Object right vector in world space
 normalize(mul(unity_ObjectToWorld, float4(1, 0, 0, 0)))
 
-// Object up vector
+// Object up vector in world space
 normalize(mul(unity_ObjectToWorld, float4(0, 1, 0, 0)))
 
-// Object forward vector
+// Object forward vector in world space
 normalize(mul(unity_ObjectToWorld, float4(0, 0, 1, 0)))
 
 // Current model * view * projection matrix.
@@ -1985,7 +2128,7 @@ mul(unity_ObjectToWorld, float4(my_local_dir, 0))
 // World direction Local direction, transforms a vector from world space to local space.
 mul(unity_WorldToObject, float4(my_world_dir, 0))
 
-// object scale
+// object local scale
 return float3(
     length(unity_ObjectToWorld._m00_m10_m20),
     length(unity_ObjectToWorld._m01_m11_m21),
@@ -2007,18 +2150,33 @@ unity_DeltaTime.x
 <code_c>
 // resolution of the current viewport
 _ScreenParams.xy
+
 // screen texel size (how big a pixel is)
 1.0 / _ScreenParams.xy
 </code_c>
 
 <h3>FOV</h3>
 <code_c>
-// Vertical FOV in radians
-2 * atan(1 / unity_CameraProjection._m11)
-// Near plane
+// Vertical FOV in radians, also correct for VR's off-center eye projections and in mirrors
+atan((1 - unity_CameraProjection._m12) / unity_CameraProjection._m11) + atan((1 + unity_CameraProjection._m12) / unity_CameraProjection._m11)
+
+// Horizontal FOV in radians
+atan((1 - unity_CameraProjection._m02) / unity_CameraProjection._m00) + atan((1 + unity_CameraProjection._m02) / unity_CameraProjection._m00)
+
+// Aspect ratio, width / height
+unity_CameraProjection._m11 / unity_CameraProjection._m00
+
+// Near plane, not meaningful in mirrors, which tilt the near plane to line up with the mirror
 _ProjectionParams.y
+
 // Far plane
 _ProjectionParams.z
+
+// 1 if the camera is orthographic, 0 if perspective
+unity_OrthoParams.w
+
+// Orthographic camera width and height in world units
+unity_OrthoParams.xy
 
 </code_c>
 
@@ -2032,6 +2190,46 @@ unity_LODFade.x
 <code_c>
 // Fog color
 unity_FogColor
+
+</code_c>
+
+<h3>Ambient Light</h3>
+<code_c>
+// Ambient colors from the Lighting window, when the Environment Lighting source is Gradient
+unity_AmbientSky
+unity_AmbientEquator
+unity_AmbientGround
+
+// Ambient light from light probes and the skybox, for a world space normal
+ShadeSH9(float4(worldNormal, 1))
+</code_c>
+
+<h3>VRChat</h3>
+VRChat sets these globals itself. Declare them at the top of CGPROGRAM to use them.<br />
+<a href="https://creators.vrchat.com/worlds/udon/vrc-graphics/vrchat-shader-globals"> VRChat Shader Globals </a><br />
+<code_c>
+float _VRChatCameraMode;
+float _VRChatMirrorMode;
+float _VRChatFaceMirrorMode;
+float3 _VRChatMirrorCameraPos;
+float3 _VRChatScreenCameraPos;
+float3 _VRChatPhotoCameraPos;
+
+// 0 = rendering normally, 1 = VR handheld camera, 2 = desktop handheld camera, 3 = screenshot
+_VRChatCameraMode
+
+// 0 = not in a mirror, 1 = mirror viewed in VR, 2 = mirror viewed in desktop mode
+_VRChatMirrorMode
+
+// 1 when rendering the face mirror, 0 otherwise
+_VRChatFaceMirrorMode
+
+// World position of the mirror camera, centered between the eyes in VR. (0, 0, 0) when not in a mirror
+_VRChatMirrorCameraPos
+
+// World position of the main screen camera and of the handheld photo camera. (0, 0, 0) when inactive
+_VRChatScreenCameraPos
+_VRChatPhotoCameraPos
 </code_c>
 
 <h3>Helper functions</h3>
@@ -2040,12 +2238,12 @@ unity_FogColor
 float3(xy, sqrt(1 - saturate(dot(xy, xy))))
 
 // Panner
-texcoord + _Time.y * float2(_SpeedX, _SpeedY)
+texcoord + _Time.g * float2(_SpeedX, _SpeedY)
 
 // rotator
 float s
 float c;
-sincos(_Time.y * _Speed, s, c);
+sincos(_Time.g * _Speed, s, c);
 uv -= 0.5;
 uv = float2(uv.x * c - uv.y * s, uv.x * s + uv.y * c) + 0.5;
 
@@ -3987,6 +4185,18 @@ Takes a float4 and divides xyz by w before sampling. Since dividing a direction 
         {
             list.appendChild(a);
         }
+        
+        // bold the toc entry for the section you're scrolled to
+    const links = Array.from(toc.querySelectorAll("a"));
+    const heads = links.map(a => document.getElementById(a.getAttribute("href").slice(1)));
+    function highlight()
+    {
+        let current = -1;
+        heads.forEach((h, i) => { if (h.getBoundingClientRect().top < window.innerHeight / 3) current = i; });
+        links.forEach((a, i) => a.classList.toggle("current", i == current));
+    }
+    window.addEventListener("scroll", highlight, { passive: true });
+    highlight();
     });
 
     // the ids didn't exist when the browser first looked for #something, so jump there now
