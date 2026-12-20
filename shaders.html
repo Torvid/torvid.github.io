@@ -1941,6 +1941,202 @@ Shader "LearnSurface/Example"
 <br />
 <h2>HLSL Standard Library Reference</h2>
 (yoinked from the CG Reference Manual and MSDN)<br/>
+<h3>tex2D</h3>
+<mono>float4 tex2D(sampler2D s, float2 t);</mono><br/>
+<mono>float4 tex2D(sampler2D s, float2 t, float2 ddx, float2 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture<br/>
+The mip level is picked automatically from how fast the uv changes between neighbouring pixels.<br/>
+Because of that it only works in the surf function, not in the vert function. Use tex2Dlod there instead.
+<h4>Reference implementation</h4>
+tex2D is equivalent to sampling with the screen-space derivatives of the uv:<br/><br/>
+<code_c>
+float4 tex2D(sampler2D s, float2 uv)
+{
+  return tex2Dgrad(s, uv, ddx(uv), ddy(uv));
+}
+</code_c>
+
+<h3>lerp</h3>
+<mono>float lerp(float x, float y, float s);</mono><br/>
+<mono>float2 lerp(float2 x, float2 y, float2 s);</mono><br/>
+<mono>float3 lerp(float3 x, float3 y, float3 s);</mono><br/>
+<mono>float4 lerp(float4 x, float4 y, float4 s);</mono><br/><br/>
+<b>x</b>: The first-floating point value.<br/>
+<b>y</b>: The second-floating point value.<br/>
+<b>s</b>: A value that linearly interpolates between the <b>x</b> parameter and the <b>y</b> parameter.<br/>
+<b>Return Value</b>: The result of the linear interpolation.<br/><br/>
+returns linear interpolation of two scalars or vectors based on a weight<br/>
+Returns the linear interpolation of a and b based on weight w.<br/>
+a and b are either both scalars or both vectors of the same length. The weight w may be a scalar or a vector of the same length as a and b. w can be any value (so is not restricted to be between zero and one); if w has values outside the [0,1] range, it actually extrapolates.<br/>
+lerp returns a when w is zero and returns b when w is one.
+<h4>Reference implementation</h4>
+lerp for float3 vectors for a and b and a float w could be implemented like this:<br/><br/>
+<code_c>
+float3 lerp(float3 a, float3 b, float w)
+{
+  return a + w*(b-a);
+}
+</code_c>
+
+<h3>saturate</h3>
+<mono>float saturate(float x);</mono><br/>
+<mono>float2 saturate(float2 x);</mono><br/>
+<mono>float3 saturate(float3 x);</mono><br/>
+<mono>float4 saturate(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The <b>x</b> parameter, clamped within the range of 0 to 1.<br/><br/>
+returns x saturated to the range [0,1].<br/>
+Returns x saturated to the range [0,1] as follows:<br/>
+    1) Returns 0 if x is less than 0; else<br/>
+    2) Returns 1 if x is greater than 1; else<br/>
+    3) Returns x otherwise.<br/>
+For vectors, the returned vector contains the saturated result of each element of the vector x saturated to [0,1].
+<h4>Reference implementation</h4>
+saturate for float scalars could be implemented like this.<br/><br/>
+<code_c>
+float saturate(float x)
+{
+  return max(0, min(1, x));
+}
+</code_c>
+
+<h3>dot</h3>
+<mono>float dot(float x, float y);</mono><br/>
+<mono>float dot(float2 x, float2 y);</mono><br/>
+<mono>float dot(float3 x, float3 y);</mono><br/>
+<mono>float dot(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The first vector.<br/>
+<b>y</b>: The second vector.<br/>
+<b>Return Value</b>: The dot product of the <b>x</b> parameter and the <b>y</b> parameter.<br/><br/>
+returns the scalar dot product of two vectors<br/>
+Returns the scalar dot product of two same-typed vectors a and b.
+<h4>Reference implementation</h4>
+dot for float4 vectors could be implemented this way:<br/><br/>
+<code_c>
+float dot(float4 a, float4 b)
+{
+  return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+}
+</code_c>
+
+<h3>normalize</h3>
+<mono>float2 normalize(float2 x);</mono><br/>
+<mono>float3 normalize(float3 x);</mono><br/>
+<mono>float4 normalize(float4 x);</mono><br/><br/>
+<b>x</b>: The specified floating-point vector.<br/>
+<b>Return Value</b>: The normalized <b>x</b> parameter. If the length of the <b>x</b> parameter is 0, the result is indefinite.<br/><br/>
+normalizes a vector<br/>
+Returns the normalized version of a vector, meaning a vector in the same direction as the original vector but with a Euclidean length of one.
+<h4>Reference implementation</h4>
+normalize for a float3 vector could be implemented like this.<br/><br/>
+<code_c>
+float3 normalize(float3 v)
+{
+  return rsqrt(dot(v,v))*v;
+}
+</code_c>
+
+<h3>mul</h3>
+<mono>float4 mul(float4x4 x, float4 y);</mono><br/>
+<mono>float4 mul(float4 x, float4x4 y);</mono><br/>
+<mono>float4x4 mul(float4x4 x, float4x4 y);</mono><br/>
+<mono>float3 mul(float3x3 x, float3 y);</mono><br/>
+<mono>float3 mul(float3 x, float3x3 y);</mono><br/>
+<mono>float3x3 mul(float3x3 x, float3x3 y);</mono><br/><br/>
+<b>x</b>: The x input value. If x is a vector, it treated as a row vector.<br/>
+<b>y</b>: The y input value. If y is a vector, it treated as a column vector.<br/>
+<b>Return Value</b>: The result of x times y. The result has the dimension x-rows x y-columns.<br/><br/>
+multiply a matrix by a column vector, row vector by a matrix, or matrix by a matrix<br/>
+Returns the vector result of multiplying a matrix M by a column vector v; a row vector v by a matrix M; or a matrix A by a second matrix B.<br/>
+The following are algebrically equal (if not necessarily numerically equal):<br/>
+mul(M,v) == mul(v, tranpose(M))<br/>
+mul(v,M) == mul(tranpose(M), v)
+<h4>Reference implementation</h4>
+mul for a float4x3 matrix by a float3 column vector could be implemented this way:<br/><br/>
+<code_c>
+float4 mul(float4x3 M, float3 v)
+{
+  float4 r;
+
+  r.x = dot( M._m00_m01_m02, v );
+  r.y = dot( M._m10_m11_m12, v );
+  r.z = dot( M._m20_m21_m22, v );
+  r.w = dot( M._m30_m31_m32, v );
+
+  return r;
+}
+</code_c>
+
+<h3>pow</h3>
+<mono>float pow(float x, float y);</mono><br/>
+<mono>float2 pow(float2 x, float2 y);</mono><br/>
+<mono>float3 pow(float3 x, float3 y);</mono><br/>
+<mono>float4 pow(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>y</b>: The specified power.<br/>
+<b>Return Value</b>: The <b>x</b> parameter raised to the power of the <b>y</b> parameter.<br/><br/>
+returns x to the y-th power of scalars and vectors<br/>
+Returns x to the power y.<br/>
+For vectors, the returned vector contains the power of each element of the base vector raised to the respective element of the exponent vector.
+<h4>Reference implementation</h4>
+pow for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 pow(float3 x, float3 y)
+{
+  float3 rv;
+
+  for (int i=0; i<3; i++) {
+    rv[i] = exp(y[i] * log(x[i]));
+  }
+  return rv;
+}
+</code_c>
+
+<h3>max</h3>
+<mono>float max(float x, float y);</mono><br/>
+<mono>float2 max(float2 x, float2 y);</mono><br/>
+<mono>float3 max(float3 x, float3 y);</mono><br/>
+<mono>float4 max(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The x input value.<br/>
+<b>y</b>: The y input value.<br/>
+<b>Return Value</b>: The <b>x</b> or <b>y</b> parameter, whichever is the largest value.<br/><br/>
+returns the maximum of two scalars or each respective component of two vectors<br/>
+Returns the maximum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b.
+<h4>Reference implementation</h4>
+max for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 max(float3 a, float3 b)
+{
+  return float3(a.x > b.x ? a.x : b.x,
+                a.y > b.y ? a.y : b.y,
+                a.z > b.z ? a.z : b.z);
+}
+</code_c>
+
+<h3>min</h3>
+<mono>float min(float x, float y);</mono><br/>
+<mono>float2 min(float2 x, float2 y);</mono><br/>
+<mono>float3 min(float3 x, float3 y);</mono><br/>
+<mono>float4 min(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The x input value.<br/>
+<b>y</b>: The y input value.<br/>
+<b>Return Value</b>: The <b>x</b> or <b>y</b> parameter, whichever is the smallest value.<br/><br/>
+returns the minimum of two scalars or each respective component of two vectors<br/>
+Returns the minimum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b.
+<h4>Reference implementation</h4>
+min for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 min(float3 a, float3 b)
+{
+  return float3(a.x < b.x ? a.x : b.x,
+                a.y < b.y ? a.y : b.y,
+                a.z < b.z ? a.z : b.z);
+}
+</code_c>
+
 <h3>abs</h3>
 <mono>float abs(float x);</mono><br/>
 <mono>float2 abs(float2 x);</mono><br/>
@@ -1956,6 +2152,694 @@ abs for a float scalar could be implemented like this.<br/><br/>
 float abs(float a)
 {
   return max(-a, a);
+}
+</code_c>
+
+<h3>frac</h3>
+<mono>float frac(float x);</mono><br/>
+<mono>float2 frac(float2 x);</mono><br/>
+<mono>float3 frac(float3 x);</mono><br/>
+<mono>float4 frac(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The fractional part of the <b>x</b> parameter.<br/><br/>
+returns the fractional portion of a scalar or each vector component.<br/>
+Returns the fractional portion of a scalar or each vector component.
+<h4>Reference implementation</h4>
+frac for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float frac(float v)
+{
+  return v - floor(v);
+}
+</code_c>
+
+<h3>clamp</h3>
+<mono>float clamp(float x, float min, float max);</mono><br/>
+<mono>float2 clamp(float2 x, float2 min, float2 max);</mono><br/>
+<mono>float3 clamp(float3 x, float3 min, float3 max);</mono><br/>
+<mono>float4 clamp(float4 x, float4 min, float4 max);</mono><br/><br/>
+<b>x</b>: A value to clamp.<br/>
+<b>min</b>: The specified minimum range.<br/>
+<b>max</b>: The specified maximum range.<br/>
+<b>Return Value</b>: The clamped value for the <b>x</b> parameter.<br/><br/>
+returns x clamped to the range [a,b].<br/>
+Returns x clamped to the range [a,b] as follows:<br/>
+    1) Returns a if x is less than a; else<br/>
+    2) Returns b if x is greater than b; else<br/>
+    3) Returns x otherwise.<br/>
+For vectors, the returned vector contains the clamped result of each element of the vector x clamped using the respective element of vectors a and b.
+<h4>Reference implementation</h4>
+clamp for float scalars could be implemented like this.<br/><br/>
+<code_c>
+float clamp(float x, float a, float b)
+{
+  return max(a, min(b, x));
+}
+</code_c>
+
+<h3>smoothstep</h3>
+<mono>float smoothstep(float min, float max, float x);</mono><br/>
+<mono>float2 smoothstep(float2 min, float2 max, float2 x);</mono><br/>
+<mono>float3 smoothstep(float3 min, float3 max, float3 x);</mono><br/>
+<mono>float4 smoothstep(float4 min, float4 max, float4 x);</mono><br/><br/>
+<b>min</b>: The minimum range of the <b>x</b> parameter.<br/>
+<b>max</b>: The maximum range of the <b>x</b> parameter.<br/>
+<b>x</b>: The specified value to be interpolated.<br/>
+<b>Return Value</b>: Returns 0 if <b>x</b> is less than <b>min</b>; 1 if <b>x</b> is greater than <b>max</b>; otherwise, a value between 0 and 1 if <b>x</b> is in the range [<b>min</b>, <b>max</b>].<br/><br/>
+interpolate smoothly between two input values based on a third<br/>
+Interpolates smoothly from 0 to 1 based on x compared to a and b.<br/>
+    1) Returns 0 if x < a < b or x > a > b<br/>
+    1) Returns 1 if x < b < a or x > b > a<br/>
+    3) Returns a value in the range [0,1] for the domain [a,b].<br/>
+The slope of smoothstep(a,b,a) and smoothstep(a,b,b) is zero.<br/>
+For vectors, the returned vector contains the smooth interpolation of each element of the vector x.
+<h4>Reference implementation</h4>
+smoothstep for float scalars could be implemented this way:<br/><br/>
+<code_c>
+float smoothstep(float a, float b, float x)
+{
+    float t = saturate((x - a)/(b - a));
+    return t*t*(3.0 - (2.0*t));
+}
+</code_c>
+
+<h3>sin</h3>
+<mono>float sin(float x);</mono><br/>
+<mono>float2 sin(float2 x);</mono><br/>
+<mono>float3 sin(float3 x);</mono><br/>
+<mono>float4 sin(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The sine of the <b>x</b> parameter.<br/><br/>
+returns sine of scalars and vectors.<br/>
+Returns the sine of a in radians. The return value is in the range [-1,+1].<br/>
+For vectors, the returned vector contains the sine of each element of the input vector.
+<h4>Reference implementation</h4>
+sin is best implemented as a native sine instruction, however sin for a float scalar could be implemented by an approximation like this.<br/><br/>
+<code_c>
+float sin(float a)
+{
+  /* C simulation gives a max absolute error of less than 1.8e-7 */
+  float4 c0 = float4( 0.0,            0.5,
+                      1.0,            0.0            );
+  float4 c1 = float4( 0.25,          -9.0,
+                      0.75,           0.159154943091 );
+  float4 c2 = float4( 24.9808039603, -24.9808039603,
+                     -60.1458091736,  60.1458091736  );
+  float4 c3 = float4( 85.4537887573, -85.4537887573,
+                     -64.9393539429,  64.9393539429  );
+  float4 c4 = float4( 19.7392082214, -19.7392082214,
+                     -1.0,            1.0            );
+
+  /* r0.x = sin(a) */
+  float3 r0, r1, r2;
+
+  r1.x  = c1.w * a - c1.x;                // only difference from cos!
+  r1.y  = frac( r1.x );                   // and extract fraction
+  r2.x  = (float) ( r1.y < c1.x );        // range check: 0.0 to 0.25
+  r2.yz = (float2) ( r1.yy >= c1.yz );    // range check: 0.75 to 1.0
+  r2.y  = dot( r2, c4.zwz );              // range check: 0.25 to 0.75
+  r0    = c0.xyz - r1.yyy;                // range centering
+  r0    = r0 * r0;
+  r1    = c2.xyx * r0 + c2.zwz;           // start power series
+  r1    =     r1 * r0 + c3.xyx;
+  r1    =     r1 * r0 + c3.zwz;
+  r1    =     r1 * r0 + c4.xyx;
+  r1    =     r1 * r0 + c4.zwz;
+  r0.x  = dot( r1, -r2 );                 // range extract
+
+  return r0.x;
+}
+</code_c>
+
+<h3>cos</h3>
+<mono>float cos(float x);</mono><br/>
+<mono>float2 cos(float2 x);</mono><br/>
+<mono>float3 cos(float3 x);</mono><br/>
+<mono>float4 cos(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The cosine of the <b>x</b> parameter.<br/><br/>
+returns cosine of scalars and vectors.<br/>
+Returns the cosine of a in radians. The return value is in the range [-1,+1].<br/>
+For vectors, the returned vector contains the cosine of each element of the input vector.
+<h4>Reference implementation</h4>
+cos is best implemented as a native cosine instruction, however cos for a float scalar could be implemented by an approximation like this.<br/><br/>
+<code_c>
+float cos(float a)
+{
+  /* C simulation gives a max absolute error of less than 1.8e-7 */
+  const float4 c0 = float4( 0.0,            0.5,
+                            1.0,            0.0            );
+  const float4 c1 = float4( 0.25,          -9.0,
+                            0.75,           0.159154943091 );
+  const float4 c2 = float4( 24.9808039603, -24.9808039603,
+                           -60.1458091736,  60.1458091736  );
+  const float4 c3 = float4( 85.4537887573, -85.4537887573,
+                           -64.9393539429,  64.9393539429  );
+  const float4 c4 = float4( 19.7392082214, -19.7392082214,
+                           -1.0,            1.0            );
+
+  /* r0.x = cos(a) */
+  float3 r0, r1, r2;
+
+  r1.x  = c1.w * a;                       // normalize input
+  r1.y  = frac( r1.x );                   // and extract fraction
+  r2.x  = (float) ( r1.y < c1.x );        // range check: 0.0 to 0.25
+  r2.yz = (float2) ( r1.yy >= c1.yz );    // range check: 0.75 to 1.0
+  r2.y  = dot( r2, c4.zwz );              // range check: 0.25 to 0.75
+  r0    = c0.xyz - r1.yyy;                // range centering
+  r0    = r0 * r0;
+  r1    = c2.xyx * r0 + c2.zwz;           // start power series
+  r1    =     r1 * r0 + c3.xyx;
+  r1    =     r1 * r0 + c3.zwz;
+  r1    =     r1 * r0 + c4.xyx;
+  r1    =     r1 * r0 + c4.zwz;
+  r0.x  = dot( r1, -r2 );                 // range extract
+
+  return r0.x;
+}
+</code_c>
+
+<h3>length</h3>
+<mono>float length(float x);</mono><br/>
+<mono>float length(float2 x);</mono><br/>
+<mono>float length(float3 x);</mono><br/>
+<mono>float length(float4 x);</mono><br/><br/>
+<b>x</b>: The specified floating-point vector.<br/>
+<b>Return Value</b>: A floating-point scalar that represents the length of the <b>x</b> parameter.<br/><br/>
+return scalar Euclidean length of a vector<br/>
+Returns the Euclidean length of a vector.
+<h4>Reference implementation</h4>
+length for a float3 vector could be implemented like this.<br/><br/>
+<code_c>
+float length(float3 v)
+{
+  return sqrt(dot(v,v));
+}
+</code_c>
+
+<h3>step</h3>
+<mono>float step(float y, float x);</mono><br/>
+<mono>float2 step(float2 y, float2 x);</mono><br/>
+<mono>float3 step(float3 y, float3 x);</mono><br/>
+<mono>float4 step(float4 y, float4 x);</mono><br/><br/>
+<b>y</b>: The first floating-point value to compare.<br/>
+<b>x</b>: The second floating-point value to compare.<br/>
+<b>Return Value</b>: 1 if the <b>x</b> parameter is greater than or equal to the <b>y</b> parameter; otherwise, 0.<br/><br/>
+implement a step function returning either zero or one<br/>
+Implements a step function returning one for each component of x that is greater than or equal to the corresponding component in the reference vector a, and zero otherwise.
+<h4>Reference implementation</h4>
+step for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 step(float3 a, float3 x)
+{
+  return x >= a;
+}
+</code_c>
+
+<h3>tex2Dlod</h3>
+<mono>float4 tex2Dlod(sampler2D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture at a specific mip level<br/>
+Takes a float4, where xy is the uv and w is the mip level. 0 is the full resolution texture.<br/>
+Works in both the vert function and the surf function.
+<h4>Reference implementation</h4>
+Example usage:<br/><br/>
+<code_c>
+float4 result = tex2Dlod(_MainTex, float4(uv, 0, mip));
+</code_c>
+
+<h3>floor</h3>
+<mono>float floor(float x);</mono><br/>
+<mono>float2 floor(float2 x);</mono><br/>
+<mono>float3 floor(float3 x);</mono><br/>
+<mono>float4 floor(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The largest integer value (returned as a floating-point type) that is less than or equal to the <b>x</b> parameter.<br/><br/>
+returns largest integer not greater than a scalar or each vector component.<br/>
+Returns the floor or largest integer not greater than a scalar or each vector component.
+<h4>Reference implementation</h4>
+floor for a float3 vector could be implemented like this.<br/><br/>
+<code_c>
+float3 floor(float3 v)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = v[i] - frac(v[i]);
+  }
+  return rv;
+}
+</code_c>
+
+<h3>sqrt</h3>
+<mono>float sqrt(float x);</mono><br/>
+<mono>float2 sqrt(float2 x);</mono><br/>
+<mono>float3 sqrt(float3 x);</mono><br/>
+<mono>float4 sqrt(float4 x);</mono><br/><br/>
+<b>x</b>: The specified floating-point value.<br/>
+<b>Return Value</b>: The square root of the <b>x</b> parameter, per component.<br/><br/>
+returns square root of scalars and vectors.<br/>
+Returns the square root of a.<br/>
+For vectors, the returned vector contains the square root of each element of the input vector.<br/>
+The square root of zero is zero.<br/>
+Ideally, the square root of negative values returns NaN (Not a Number).<br/>
+sqrt often implemented as the reciprocal of a reciporcal squrare root approximation in older profiles.
+<h4>Reference implementation</h4>
+sqrt is best implemented as a native square root instruction, however sqrt may be implemented via a rsqrt function:<br/><br/>
+<code_c>
+float3 sqrt(float3 a)
+{
+  return 1.0 / rsqrt(a);
+}
+</code_c>
+
+<h3>cross</h3>
+<mono>float3 cross(float3 x, float3 y);</mono><br/><br/>
+<b>x</b>: The first floating-point, 3D vector.<br/>
+<b>y</b>: The second floating-point, 3D vector.<br/>
+<b>Return Value</b>: The cross product of the <b>x</b> parameter and the <b>y</b> parameter.<br/><br/>
+returns the cross product of two three-component vectors<br/>
+Returns the cross product of three-component vectors a and b. The result is a three-component vector.
+<h4>Reference implementation</h4>
+cross for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 cross(float3 a, float3 b)
+{
+  return a.yzx * b.zxy - a.zxy * b.yzx;
+}
+</code_c>
+
+<h3>reflect</h3>
+<mono>float2 reflect(float2 i, float2 n);</mono><br/>
+<mono>float3 reflect(float3 i, float3 n);</mono><br/>
+<mono>float4 reflect(float4 i, float4 n);</mono><br/><br/>
+<b>i</b>: A floating-point, incident vector.<br/>
+<b>n</b>: A floating-point, normal vector.<br/>
+<b>Return Value</b>: A floating-point, reflection vector.<br/><br/>
+returns the reflectiton vector given an incidence vector and a normal vector.<br/>
+Returns the reflectiton vector given an incidence vector i and a normal vector n. The resulting vector is the identical number of components as the two input vectors.<br/>
+The normal vector n should be normalized. If n is normalized, the output vector will have the same length as the input incidence vector i.
+<h4>Reference implementation</h4>
+reflect for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 reflect( float3 i, float3 n )
+{
+  return i - 2.0 * n * dot(n,i);
+}
+</code_c>
+
+<h3>distance</h3>
+<mono>float distance(float x, float y);</mono><br/>
+<mono>float distance(float2 x, float2 y);</mono><br/>
+<mono>float distance(float3 x, float3 y);</mono><br/>
+<mono>float distance(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The first floating-point vector to compare.<br/>
+<b>y</b>: The second floating-point vector to compare.<br/>
+<b>Return Value</b>: A floating-point, scalar value that represents the distance between the <b>x</b> parameter and the <b>y</b> parameter.<br/><br/>
+return the Euclidean distance between two points<br/>
+Returns the Euclidean distance from a first point pt1 to a second point pt2.
+<h4>Reference implementation</h4>
+distance for a float3 vector could be implemented like this.<br/><br/>
+<code_c>
+float distance(float3 pt1, float3 pt2)
+{
+  float3 v = pt2 - pt1;
+  return sqrt(dot(v,v));
+}
+</code_c>
+
+<h3>clip</h3>
+<mono>void clip(float x);</mono><br/>
+<mono>void clip(float2 x);</mono><br/>
+<mono>void clip(float3 x);</mono><br/>
+<mono>void clip(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: None.<br/><br/>
+conditionally kill a pixel before output<br/>
+kills the current pixel output if any component of the given vector, or the given scalar, is negative
+<h4>Reference implementation</h4>
+clip is equivalent to<br/><br/>
+<code_c>
+void clip(float4 x)
+{
+  if (any(x < 0))
+    discard;
+}
+</code_c>
+
+<h3>texCUBE</h3>
+<mono>float4 texCUBE(samplerCUBE s, float3 t);</mono><br/>
+<mono>float4 texCUBE(samplerCUBE s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap<br/>
+Takes a float3 direction, it does not need to be normalized. The mip level is picked automatically, so it only works in the surf function.
+
+<h3>fmod</h3>
+<mono>float fmod(float x, float y);</mono><br/>
+<mono>float2 fmod(float2 x, float2 y);</mono><br/>
+<mono>float3 fmod(float3 x, float3 y);</mono><br/>
+<mono>float4 fmod(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The floating-point dividend.<br/>
+<b>y</b>: The floating-point divisor.<br/>
+<b>Return Value</b>: The floating-point remainder of the <b>x</b> parameter divided by the <b>y</b> parameter.<br/><br/>
+returns the remainder of x/y with the same sign as x<br/>
+fmod returns the remainder of x divided by y with the same sign as x. If y is zero, the result is implementation-defined because of division by zero.<br/>
+For vectors, the returned vector contains the signed remainder of each element of the input vector.
+<h4>Reference implementation</h4>
+fmod for an float2 vector could be implemented as:<br/><br/>
+<code_c>
+float2 fmod(float2 a, float2 b)
+{
+  float2 c = frac(abs(a/b))*abs(b);
+  return (a < 0) ? -c : c;   /* if ( a < 0 ) c = 0-c */
+}
+</code_c>
+
+<h3>sign</h3>
+<mono>int sign(float x);</mono><br/>
+<mono>int2 sign(float2 x);</mono><br/>
+<mono>int3 sign(float3 x);</mono><br/>
+<mono>int4 sign(float4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: Returns -1 if <b>x</b> is less than zero; 0 if <b>x</b> equals zero; and 1 if <b>x</b> is greater than zero.<br/><br/>
+returns sign of scalar or each vector component.<br/>
+Returns positive one, zero, or negative one for each of the components of x based on the component's sign.<br/>
+    1) Returns -1 component if the respective component of x is negative.<br/>
+    2) Returns 0 component if the respective component of x is zero.<br/>
+    3) Returns 1 component if the respective component of x is positive.<br/>
+    4) Ideally, NaN returns NaN.
+<h4>Reference implementation</h4>
+sign for float3 could be implemented like this.<br/><br/>
+<code_c>
+float3 sign(float3 a)
+{
+  float3 val = a > 0;
+  return val - (a < 0);
+}
+</code_c>
+
+<h3>exp</h3>
+<mono>float exp(float x);</mono><br/>
+<mono>float2 exp(float2 x);</mono><br/>
+<mono>float3 exp(float3 x);</mono><br/>
+<mono>float4 exp(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The base-e exponential of the <b>x</b> parameter.<br/><br/>
+returns the base-e exponential of scalars and vectors<br/>
+Returns the base-e exponential a.<br/>
+For vectors, the returned vector contains the base-e exponential of each element of the input vector.
+<h4>Reference implementation</h4>
+<code_c>
+float3 exp(float3 a)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = exp(a[i]);  // this is the ANSI C standard library exp()
+  }
+  return rv;
+}
+</code_c>
+
+<h3>exp2</h3>
+<mono>float exp2(float x);</mono><br/>
+<mono>float2 exp2(float2 x);</mono><br/>
+<mono>float3 exp2(float3 x);</mono><br/>
+<mono>float4 exp2(float4 x);</mono><br/><br/>
+<b>x</b>: The specified floating-point value.<br/>
+<b>Return Value</b>: The base 2 exponential of the <b>x</b> parameter.<br/><br/>
+returns the base-2 exponential of scalars and vectors<br/>
+Returns the base-2 exponential a.<br/>
+For vectors, the returned vector contains the base-2 exponential of each element of the input vector.
+<h4>Reference implementation</h4>
+<code_c>
+float3 exp2(float3 a)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = exp2(a[i]);  // this is the ANSI C standard library exp2()
+  }
+  return rv;
+}
+</code_c>
+
+<h3>ddx</h3>
+<mono>float ddx(float x);</mono><br/>
+<mono>float2 ddx(float2 x);</mono><br/>
+<mono>float3 ddx(float3 x);</mono><br/>
+<mono>float4 ddx(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The partial derivative of the <b>x</b> parameter.<br/><br/>
+returns approximate partial derivative with respect to window-space X<br/>
+Returns approximate partial derivative of a with respect to the window-space (horizontal) x coordinate.<br/>
+For vectors, the returned vector contains the approximate partial derivative of each element of the input vector.<br/>
+This function is only available in fragment program profiles (but not all of them).<br/>
+The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent horizontal fragment in the quad-fragment.<br/>
+The partial derivative computation may incorrect when ddx is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
+The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
+<h4>Reference implementation</h4>
+ddx is not expressible in code but can be implemented on a texture by sampling one pixel to the right (or left) and subtracting it from the current pixel
+
+<h3>ddy</h3>
+<mono>float ddy(float x);</mono><br/>
+<mono>float2 ddy(float2 x);</mono><br/>
+<mono>float3 ddy(float3 x);</mono><br/>
+<mono>float4 ddy(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The partial derivative of the <b>x</b> parameter.<br/><br/>
+returns approximate partial derivative with respect to window-space Y<br/>
+Returns approximate partial derivative of a with respect to the window-space (vertical) y coordinate.<br/>
+For vectors, the returned vector contains the approximate partial derivative of each element of the input vector.<br/>
+This function is only available in fragment program profiles (but not all of them).<br/>
+The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent vertical fragment in the quad-fragment.<br/>
+The partial derivative computation may incorrect when ddy is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
+The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
+<h4>Reference implementation</h4>
+ddy is not expressible in code but can be implemented on a texture by sampling one pixel to the right (or left) and subtracting it from the current pixel
+
+<h3>fwidth</h3>
+<mono>float fwidth(float x);</mono><br/>
+<mono>float2 fwidth(float2 x);</mono><br/>
+<mono>float3 fwidth(float3 x);</mono><br/>
+<mono>float4 fwidth(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The absolute value of the partial derivatives of the <b>x</b> parameter.<br/><br/>
+returns sum of approximate window-space partial derivatives magnitudes<br/>
+Returns sum of the absolute values of each approximate partial derivative of a with respect to both the window-space (horizontal) x and (vertical) I&lt;y) coordinate.<br/>
+For vectors, the returned vector contains the sum of partial derivative magnitudes of each element of the input vector.<br/>
+This function can be used to approximate the fragment width (hence the name "fwidth") for level-of-detail computations dependent on change in window-space.<br/>
+This function is only available in fragment program profiles (but not all of them).<br/>
+The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent horizontal fragment in the quad-fragment.<br/>
+The partial derivative computation may incorrect when fwidth is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
+The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
+<h4>Reference implementation</h4>
+fwidth for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 fwidth(float3 a)
+{
+  return abs(ddx(a)) + abs(ddy(a));
+}
+</code_c>
+
+<h3>atan2</h3>
+<mono>float atan2(float y, float x);</mono><br/>
+<mono>float2 atan2(float2 y, float2 x);</mono><br/>
+<mono>float3 atan2(float3 y, float3 x);</mono><br/>
+<mono>float4 atan2(float4 y, float4 x);</mono><br/><br/>
+<b>y</b>: The y value.<br/>
+<b>x</b>: The x value.<br/>
+<b>Return Value</b>: The arctangent of (y,x).<br/><br/>
+returns arctangent of scalars and vectors.<br/>
+atan2 calculates the arctangent of y/x. atan2 is well defined for every point other than the origin, even if x equals 0 and y does not equal 0.<br/>
+For vectors, the returned vector contains the arctangent of each element of the input vector.
+<h4>Reference implementation</h4>
+atan2 for float2 vectors could be implemented as an approximation like this.<br/><br/>
+<code_c>
+float2 atan2(float2 y, float2 x)
+{
+  float2 t0, t1, t2, t3, t4;
+
+  t3 = abs(x);
+  t1 = abs(y);
+  t0 = max(t3, t1);
+  t1 = min(t3, t1);
+  t3 = float(1) / t0;
+  t3 = t1 * t3;
+
+  t4 = t3 * t3;
+  t0 =         - float(0.013480470);
+  t0 = t0 * t4 + float(0.057477314);
+  t0 = t0 * t4 - float(0.121239071);
+  t0 = t0 * t4 + float(0.195635925);
+  t0 = t0 * t4 - float(0.332994597);
+  t0 = t0 * t4 + float(0.999995630);
+  t3 = t0 * t3;
+
+  t3 = (abs(y) > abs(x)) ? float(1.570796327) - t3 : t3;
+  t3 = (x < 0) ?  float(3.141592654) - t3 : t3;
+  t3 = (y < 0) ? -t3 : t3;
+
+  return t3;
+}
+</code_c>
+
+<h3>round</h3>
+<mono>float round(float x);</mono><br/>
+<mono>float2 round(float2 x);</mono><br/>
+<mono>float3 round(float3 x);</mono><br/>
+<mono>float4 round(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The <b>x</b> parameter, rounded to the nearest integer within a floating-point type.<br/><br/>
+returns the rounded value of scalars or vectors<br/>
+Returns the rounded value of a scalar or vector.<br/>
+For vectors, the returned vector contains the rounded value of each element of the input vector.<br/>
+The round operation returns the nearest integer to the operand. The value returned by round() if the fractional portion of the operand is 0.5 is profile dependent. On older profiles without built-in round() support, round-to-nearest up rounding is used. On profiles newer than fp40/vp40, round-to-nearest even is used.
+<h4>Reference implementation</h4>
+round for float could be implemented this way:<br/><br/>
+<code_c>
+// round-to-nearest even profiles
+float round(float a)
+{
+  float x = a + 0.5;
+  float f = floor(x);
+  float r;
+  if (x == f) {
+    if (a > 0)
+      r = f - fmod(f, 2);
+    else
+      r = f + fmod(f, 2);
+  } else
+    r = f;
+  return r;
+}
+// round-to-nearest up profiles
+float round(float a)
+{
+  return floor(a + 0.5);
+}
+</code_c>
+
+<h3>ceil</h3>
+<mono>float ceil(float x);</mono><br/>
+<mono>float2 ceil(float2 x);</mono><br/>
+<mono>float3 ceil(float3 x);</mono><br/>
+<mono>float4 ceil(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The smallest integer value (returned as a floating-point type) that is greater than or equal to the <b>x</b> parameter.<br/><br/>
+returns smallest integer not less than a scalar or each vector component.<br/>
+Returns the ceiling or smallest integer not less than a scalar or each vector component.
+<h4>Reference implementation</h4>
+ceil for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float ceil(float v)
+{
+  return -floor(-v);
+}
+</code_c>
+
+<h3>texCUBElod</h3>
+<mono>float4 texCUBElod(samplerCUBE s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap at a specific mip level<br/>
+Takes a float4, where xyz is the direction and w is the mip level. Works in the vert function too.<br/>
+Useful for blurry reflections, by picking a higher mip level for rougher surfaces.
+
+<h3>rsqrt</h3>
+<mono>float rsqrt(float x);</mono><br/>
+<mono>float2 rsqrt(float2 x);</mono><br/>
+<mono>float3 rsqrt(float3 x);</mono><br/>
+<mono>float4 rsqrt(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The reciprocal of the square root of the <b>x</b> parameter.<br/><br/>
+returns reciprocal square root of scalars and vectors.<br/>
+Returns an approximation to the reciprocal square root of a.<br/>
+For vectors, the returned vector contains the reciprocal square root of each element of the input vector.<br/>
+The reciprocal square root of zero is ideally infinity. The reciprocal square root of negative values ideally returns NaN (Not a Number).
+<h4>Reference implementation</h4>
+rsqrt is best implemented as a native reciprocal square root instruction, however rsqrt may be implemented via a pow function:<br/><br/>
+<code_c>
+float3 rsqrt(float3 a)
+{
+  return pow(a, -0.5);
+}
+</code_c>
+
+<h3>log</h3>
+<mono>float log(float x);</mono><br/>
+<mono>float2 log(float2 x);</mono><br/>
+<mono>float3 log(float3 x);</mono><br/>
+<mono>float4 log(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The base-e logarithm of the <b>x</b> parameter. If the <b>x</b> parameter is negative, this function returns indefinite. If the <b>x</b> parameter is 0, this function returns -INF.<br/><br/>
+returns the natural logarithm of scalars and vectors<br/>
+Returns the natural logarithm a.<br/>
+For vectors, the returned vector contains the natural logarithm of each element of the input vector.
+<h4>Reference implementation</h4>
+<code_c>
+float3 log(float3 a)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = log(a[i]);  // this is the ANSI C standard library log()
+  }
+  return rv;
+}
+</code_c>
+log is typically implemented with a native base-2 logarithm instruction.
+
+<h3>log2</h3>
+<mono>float log2(float x);</mono><br/>
+<mono>float2 log2(float2 x);</mono><br/>
+<mono>float3 log2(float3 x);</mono><br/>
+<mono>float4 log2(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The base-2 logarithm of the <b>x</b> parameter. If the <b>x</b> parameter is negative, this function returns indefinite. If the <b>x</b> parameter is 0, this function returns +INF.<br/><br/>
+returns the base-2 logarithm of scalars and vectors<br/>
+Returns the base-2 logarithm a.<br/>
+For vectors, the returned vector contains the base-2 logarithm of each element of the input vector.
+<h4>Reference implementation</h4>
+<code_c>
+float3 log2(float3 a)
+{
+  float3 rv;
+  int i;
+
+  for (i=0; i<3; i++) {
+    rv[i] = log2(a[i]);  // this is the ANSI C standard library log2()
+  }
+  return rv;
+}
+</code_c>
+
+<h3>tan</h3>
+<mono>float tan(float x);</mono><br/>
+<mono>float2 tan(float2 x);</mono><br/>
+<mono>float3 tan(float3 x);</mono><br/>
+<mono>float4 tan(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The tangent of the <b>x</b> parameter.<br/><br/>
+returns tangent of scalars and vectors.<br/>
+Returns the tangent of a in radians.<br/>
+For vectors, the returned vector contains the tangent of each element of the input vector.
+<h4>Reference implementation</h4>
+tan can be implemented in terms of the sin and cos functions like this:<br/><br/>
+<code_c>
+float tan(float a) {
+  float s, c;
+  sincos(a, s, c);
+  return s / c;
 }
 </code_c>
 
@@ -1987,41 +2871,6 @@ float acos(float x) {
   ret = ret * sqrt(1.0-x);
   ret = ret - 2 * negate * ret;
   return negate * 3.14159265358979 + ret;
-}
-</code_c>
-<h3>all</h3>
-<mono>bool all(bool x);</mono><br/>
-<mono>bool all(bool2 x);</mono><br/>
-<mono>bool all(bool3 x);</mono><br/>
-<mono>bool all(bool4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: True if all components of the <b>x</b> parameter are non-zero; otherwise, false.<br/><br/>
-returns true if a boolean scalar or all components of a boolean vector are true.<br/>
-Returns true if a boolean scalar or all components of a boolean vector are true.
-<h4>Reference implementation</h4>
-all for a bool4 vector could be implemented like this.<br/><br/>
-<code_c>
-bool all(bool4 a)
-{
-  return a.x && a.y && a.z && a.w;
-}
-</code_c>
-
-<h3>any</h3>
-<mono>bool any(bool x);</mono><br/>
-<mono>bool any(bool2 x);</mono><br/>
-<mono>bool any(bool3 x);</mono><br/>
-<mono>bool any(bool4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: True if any components of the <b>x</b> parameter are non-zero; otherwise, false.<br/><br/>
-returns true if a boolean scalar or any component of a boolean vector is true.<br/>
-Returns true if a boolean scalar or any component of a boolean vector is true.
-<h4>Reference implementation</h4>
-any for a bool4 vector could be implemented like this.<br/><br/>
-<code_c>
-bool any(bool4 a)
-{
-  return a.x || a.y || a.z || a.w;
 }
 </code_c>
 
@@ -2074,250 +2923,50 @@ float atan(float x) {
 </code_c>
 atan2 is typically implemented as an approximation.
 
-<h3>atan2</h3>
-<mono>float atan2(float y, float x);</mono><br/>
-<mono>float2 atan2(float2 y, float2 x);</mono><br/>
-<mono>float3 atan2(float3 y, float3 x);</mono><br/>
-<mono>float4 atan2(float4 y, float4 x);</mono><br/><br/>
-<b>y</b>: The y value.<br/>
-<b>x</b>: The x value.<br/>
-<b>Return Value</b>: The arctangent of (y,x).<br/><br/>
-returns arctangent of scalars and vectors.<br/>
-atan2 calculates the arctangent of y/x. atan2 is well defined for every point other than the origin, even if x equals 0 and y does not equal 0.<br/>
-For vectors, the returned vector contains the arctangent of each element of the input vector.
+<h3>trunc</h3>
+<mono>float trunc(float x);</mono><br/>
+<mono>float2 trunc(float2 x);</mono><br/>
+<mono>float3 trunc(float3 x);</mono><br/>
+<mono>float4 trunc(float4 x);</mono><br/><br/>
+<b>x</b>: The specified input.<br/>
+<b>Return Value</b>: The input value truncated to an integer component.<br/><br/>
+returns the integer part of a scalar or each vector component, rounded toward zero.<br/>
+Returns the integral value nearest to but no larger in magnitude than x.
 <h4>Reference implementation</h4>
-atan2 for float2 vectors could be implemented as an approximation like this.<br/><br/>
+trunc for a float3 vector could be implemented like this.<br/><br/>
 <code_c>
-float2 atan2(float2 y, float2 x)
+float3 trunc(float3 v)
 {
-  float2 t0, t1, t2, t3, t4;
-
-  t3 = abs(x);
-  t1 = abs(y);
-  t0 = max(t3, t1);
-  t1 = min(t3, t1);
-  t3 = float(1) / t0;
-  t3 = t1 * t3;
-
-  t4 = t3 * t3;
-  t0 =         - float(0.013480470);
-  t0 = t0 * t4 + float(0.057477314);
-  t0 = t0 * t4 - float(0.121239071);
-  t0 = t0 * t4 + float(0.195635925);
-  t0 = t0 * t4 - float(0.332994597);
-  t0 = t0 * t4 + float(0.999995630);
-  t3 = t0 * t3;
-
-  t3 = (abs(y) > abs(x)) ? float(1.570796327) - t3 : t3;
-  t3 = (x < 0) ?  float(3.141592654) - t3 : t3;
-  t3 = (y < 0) ? -t3 : t3;
-
-  return t3;
-}
-</code_c>
-
-<h3>countbits</h3>
-<mono>uint countbits(uint value);</mono><br/>
-<mono>uint2 countbits(uint2 value);</mono><br/>
-<mono>uint3 countbits(uint3 value);</mono><br/>
-<mono>uint4 countbits(uint4 value);</mono><br/><br/>
-<b>value</b>: The input value.<br/>
-<b>Return Value</b>: The number of bits.<br/><br/>
-return the number of bits set in a bitfield.<br/>
-Returns the count of set bits (value of 1) in the bitfield x.
-<h4>Reference implementation</h4>
-countbits for an int bitfield can be implemented like this:<br/><br/>
-<code_c>
-int countbits(int x)
-{
+  float3 rv;
   int i;
-  int res = 0;
-  for(i = 0; i < 32; i++) {
-    int mask = 1 << i;
-    if (x & mask)
-      res ++;
+
+  for (i=0; i<3; i++) {
+    float x = v[i];
+
+    rv[i] = x < 0 ? -floor(-x) : floor(x);
   }
-  return res;
+  return rv;
 }
 </code_c>
 
-<h3>ceil</h3>
-<mono>float ceil(float x);</mono><br/>
-<mono>float2 ceil(float2 x);</mono><br/>
-<mono>float3 ceil(float3 x);</mono><br/>
-<mono>float4 ceil(float4 x);</mono><br/><br/>
+<h3>radians</h3>
+<mono>float radians(float x);</mono><br/>
+<mono>float2 radians(float2 x);</mono><br/>
+<mono>float3 radians(float3 x);</mono><br/>
+<mono>float4 radians(float4 x);</mono><br/><br/>
 <b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The smallest integer value (returned as a floating-point type) that is greater than or equal to the <b>x</b> parameter.<br/><br/>
-returns smallest integer not less than a scalar or each vector component.<br/>
-Returns the ceiling or smallest integer not less than a scalar or each vector component.
+<b>Return Value</b>: The <b>x</b> parameter converted from degrees to radians.<br/><br/>
+converts values of scalars and vectors from degrees to radians<br/>
+Returns the scalar or vector converted from degrees to radians.<br/>
+For vectors, the returned vector contains each element of the input vector converted from degrees to radians.
 <h4>Reference implementation</h4>
-ceil for a float scalar could be implemented like this.<br/><br/>
+radians for a float scalar could be implemented like this.<br/><br/>
 <code_c>
-float ceil(float v)
+float radians(float a)
 {
-  return -floor(-v);
+  return 0.017453292 * a;
 }
 </code_c>
-
-<h3>clamp</h3>
-<mono>float clamp(float x, float min, float max);</mono><br/>
-<mono>float2 clamp(float2 x, float2 min, float2 max);</mono><br/>
-<mono>float3 clamp(float3 x, float3 min, float3 max);</mono><br/>
-<mono>float4 clamp(float4 x, float4 min, float4 max);</mono><br/><br/>
-<b>x</b>: A value to clamp.<br/>
-<b>min</b>: The specified minimum range.<br/>
-<b>max</b>: The specified maximum range.<br/>
-<b>Return Value</b>: The clamped value for the <b>x</b> parameter.<br/><br/>
-returns x clamped to the range [a,b].<br/>
-Returns x clamped to the range [a,b] as follows:<br/>
-    1) Returns a if x is less than a; else<br/>
-    2) Returns b if x is greater than b; else<br/>
-    3) Returns x otherwise.<br/>
-For vectors, the returned vector contains the clamped result of each element of the vector x clamped using the respective element of vectors a and b.
-<h4>Reference implementation</h4>
-clamp for float scalars could be implemented like this.<br/><br/>
-<code_c>
-float clamp(float x, float a, float b)
-{
-  return max(a, min(b, x));
-}
-</code_c>
-
-<h3>clip</h3>
-<mono>void clip(float x);</mono><br/>
-<mono>void clip(float2 x);</mono><br/>
-<mono>void clip(float3 x);</mono><br/>
-<mono>void clip(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: None.<br/><br/>
-conditionally kill a pixel before output<br/>
-kills the current pixel output if any component of the given vector, or the given scalar, is negative
-<h4>Reference implementation</h4>
-clip is equivalent to<br/><br/>
-<code_c>
-void clip(float4 x)
-{
-  if (any(x < 0))
-    discard;
-}
-</code_c>
-
-<h3>cos</h3>
-<mono>float cos(float x);</mono><br/>
-<mono>float2 cos(float2 x);</mono><br/>
-<mono>float3 cos(float3 x);</mono><br/>
-<mono>float4 cos(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value, in radians.<br/>
-<b>Return Value</b>: The cosine of the <b>x</b> parameter.<br/><br/>
-returns cosine of scalars and vectors.<br/>
-Returns the cosine of a in radians. The return value is in the range [-1,+1].<br/>
-For vectors, the returned vector contains the cosine of each element of the input vector.
-<h4>Reference implementation</h4>
-cos is best implemented as a native cosine instruction, however cos for a float scalar could be implemented by an approximation like this.<br/><br/>
-<code_c>
-float cos(float a)
-{
-  /* C simulation gives a max absolute error of less than 1.8e-7 */
-  const float4 c0 = float4( 0.0,            0.5,
-                            1.0,            0.0            );
-  const float4 c1 = float4( 0.25,          -9.0,
-                            0.75,           0.159154943091 );
-  const float4 c2 = float4( 24.9808039603, -24.9808039603,
-                           -60.1458091736,  60.1458091736  );
-  const float4 c3 = float4( 85.4537887573, -85.4537887573,
-                           -64.9393539429,  64.9393539429  );
-  const float4 c4 = float4( 19.7392082214, -19.7392082214,
-                           -1.0,            1.0            );
-
-  /* r0.x = cos(a) */
-  float3 r0, r1, r2;
-
-  r1.x  = c1.w * a;                       // normalize input
-  r1.y  = frac( r1.x );                   // and extract fraction
-  r2.x  = (float) ( r1.y < c1.x );        // range check: 0.0 to 0.25
-  r2.yz = (float2) ( r1.yy >= c1.yz );    // range check: 0.75 to 1.0
-  r2.y  = dot( r2, c4.zwz );              // range check: 0.25 to 0.75
-  r0    = c0.xyz - r1.yyy;                // range centering
-  r0    = r0 * r0;
-  r1    = c2.xyx * r0 + c2.zwz;           // start power series
-  r1    =     r1 * r0 + c3.xyx;
-  r1    =     r1 * r0 + c3.zwz;
-  r1    =     r1 * r0 + c4.xyx;
-  r1    =     r1 * r0 + c4.zwz;
-  r0.x  = dot( r1, -r2 );                 // range extract
-
-  return r0.x;
-}
-</code_c>
-
-<h3>cosh</h3>
-<mono>float cosh(float x);</mono><br/>
-<mono>float2 cosh(float2 x);</mono><br/>
-<mono>float3 cosh(float3 x);</mono><br/>
-<mono>float4 cosh(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value, in radians.<br/>
-<b>Return Value</b>: The hyperbolic cosine of the <b>x</b> parameter.<br/><br/>
-returns hyperbolic cosine of scalars and vectors.<br/>
-Returns the hyperbolic cosine of a.<br/>
-For vectors, the returned vector contains the hyperbolic cosine of each element of the input vector.
-<h4>Reference implementation</h4>
-cosh for a scalar float could be implemented like this.<br/><br/>
-<code_c>
-float cosh(float x)
-{
-  return 0.5 * (exp(x)+exp(-x));
-}
-</code_c>
-
-<h3>cross</h3>
-<mono>float3 cross(float3 x, float3 y);</mono><br/><br/>
-<b>x</b>: The first floating-point, 3D vector.<br/>
-<b>y</b>: The second floating-point, 3D vector.<br/>
-<b>Return Value</b>: The cross product of the <b>x</b> parameter and the <b>y</b> parameter.<br/><br/>
-returns the cross product of two three-component vectors<br/>
-Returns the cross product of three-component vectors a and b. The result is a three-component vector.
-<h4>Reference implementation</h4>
-cross for float3 vectors could be implemented this way:<br/><br/>
-<code_c>
-float3 cross(float3 a, float3 b)
-{
-  return a.yzx * b.zxy - a.zxy * b.yzx;
-}
-</code_c>
-
-<h3>ddx</h3>
-<mono>float ddx(float x);</mono><br/>
-<mono>float2 ddx(float2 x);</mono><br/>
-<mono>float3 ddx(float3 x);</mono><br/>
-<mono>float4 ddx(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The partial derivative of the <b>x</b> parameter.<br/><br/>
-returns approximate partial derivative with respect to window-space X<br/>
-Returns approximate partial derivative of a with respect to the window-space (horizontal) x coordinate.<br/>
-For vectors, the returned vector contains the approximate partial derivative of each element of the input vector.<br/>
-This function is only available in fragment program profiles (but not all of them).<br/>
-The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent horizontal fragment in the quad-fragment.<br/>
-The partial derivative computation may incorrect when ddx is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
-The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
-<h4>Reference implementation</h4>
-ddx is not expressible in code but can be implemented on a texture by sampling one pixel to the right (or left) and subtracting it from the current pixel
-
-<h3>ddy</h3>
-<mono>float ddy(float x);</mono><br/>
-<mono>float2 ddy(float2 x);</mono><br/>
-<mono>float3 ddy(float3 x);</mono><br/>
-<mono>float4 ddy(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The partial derivative of the <b>x</b> parameter.<br/><br/>
-returns approximate partial derivative with respect to window-space Y<br/>
-Returns approximate partial derivative of a with respect to the window-space (vertical) y coordinate.<br/>
-For vectors, the returned vector contains the approximate partial derivative of each element of the input vector.<br/>
-This function is only available in fragment program profiles (but not all of them).<br/>
-The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent vertical fragment in the quad-fragment.<br/>
-The partial derivative computation may incorrect when ddy is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
-The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
-<h4>Reference implementation</h4>
-ddy is not expressible in code but can be implemented on a texture by sampling one pixel to the right (or left) and subtracting it from the current pixel
 
 <h3>degrees</h3>
 <mono>float degrees(float x);</mono><br/>
@@ -2335,6 +2984,308 @@ degrees for a float scalar could be implemented like this.<br/><br/>
 float degrees(float a)
 {
   return 57.29577951 * a;
+}
+</code_c>
+
+<h3>any</h3>
+<mono>bool any(bool x);</mono><br/>
+<mono>bool any(bool2 x);</mono><br/>
+<mono>bool any(bool3 x);</mono><br/>
+<mono>bool any(bool4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: True if any components of the <b>x</b> parameter are non-zero; otherwise, false.<br/><br/>
+returns true if a boolean scalar or any component of a boolean vector is true.<br/>
+Returns true if a boolean scalar or any component of a boolean vector is true.
+<h4>Reference implementation</h4>
+any for a bool4 vector could be implemented like this.<br/><br/>
+<code_c>
+bool any(bool4 a)
+{
+  return a.x || a.y || a.z || a.w;
+}
+</code_c>
+
+<h3>all</h3>
+<mono>bool all(bool x);</mono><br/>
+<mono>bool all(bool2 x);</mono><br/>
+<mono>bool all(bool3 x);</mono><br/>
+<mono>bool all(bool4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: True if all components of the <b>x</b> parameter are non-zero; otherwise, false.<br/><br/>
+returns true if a boolean scalar or all components of a boolean vector are true.<br/>
+Returns true if a boolean scalar or all components of a boolean vector are true.
+<h4>Reference implementation</h4>
+all for a bool4 vector could be implemented like this.<br/><br/>
+<code_c>
+bool all(bool4 a)
+{
+  return a.x && a.y && a.z && a.w;
+}
+</code_c>
+
+<h3>sincos</h3>
+<mono>void sincos(float x, out float s, out float c);</mono><br/>
+<mono>void sincos(float2 x, out float2 s, out float2 c);</mono><br/>
+<mono>void sincos(float3 x, out float3 s, out float3 c);</mono><br/>
+<mono>void sincos(float4 x, out float4 s, out float4 c);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>s</b>: Returns the sine of x.<br/>
+<b>c</b>: Returns the cosine of x.<br/>
+<b>Return Value</b>: None.<br/><br/>
+returns sine and cosine of scalars and vectors.<br/>
+Outputs to s the sine of a in radians, and outputs to c the cosine of a in radians. The output values are in the range [-1,+1].<br/>
+For vectors, the output vectors contains the sine or cosine respectively of each element of the input vector.
+<h4>Reference implementation</h4>
+sincos for float3 vectors could be implemented like this.<br/><br/>
+<code_c>
+void sincos(float3 a, out float3 s, out float3 c)
+{
+  int i;
+
+  for (i=0; i<3; i++) {
+    s[i] = sin(a[i]);
+    c[i] = cos(a[i]);
+  }
+}
+</code_c>
+
+<h3>refract</h3>
+<mono>float2 refract(float2 i, float2 n, float &#951;);</mono><br/>
+<mono>float3 refract(float3 i, float3 n, float &#951;);</mono><br/>
+<mono>float4 refract(float4 i, float4 n, float &#951;);</mono><br/><br/>
+<b>i</b>: A floating-point, ray direction vector.<br/>
+<b>n</b>: A floating-point, surface normal vector.<br/>
+<b>&#951;</b>: A floating-point, refraction index scalar.<br/>
+<b>Return Value</b>: A floating-point, refraction vector. If the angle between the entering ray i and the surface normal n is too great for a given refraction index &#951;, the return value is (0,0,0).<br/><br/>
+computes a refraction vector.<br/>
+Returns a refraction vector given an incidence vector, a normal vector for a surface, and a ratio of indices of refraction at the surface's interface.<br/>
+The incidence vector i and normal vector n should be normalized.
+<h4>Reference implementation</h4>
+refract for float3 vectors could be implemented this way:<br/><br/>
+<code_c>
+float3 refract( float3 i, float3 n, float eta )
+{
+  float cosi = dot(-i, n);
+  float cost2 = 1.0f - eta * eta * (1.0f - cosi*cosi);
+  float3 t = eta*i + ((eta*cosi - sqrt(abs(cost2))) * n);
+  return t * (float3)(cost2 > 0);
+}
+</code_c>
+
+<h3>tex2Dgrad</h3>
+<mono>float4 tex2Dgrad(sampler2D s, float2 t, float2 ddx, float2 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinates.<br/>
+<b>ddx</b>: Rate of change of the surface geometry in the x direction.<br/>
+<b>ddy</b>: Rate of change of the surface geometry in the y direction.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture using explicit derivatives<br/>
+Instead of measuring how fast the uv changes, the derivatives are passed in, and the mip level is picked from them.<br/>
+Useful when the uv jumps, for example with frac() or triplanar mapping, which would otherwise cause seams.
+<h4>Reference implementation</h4>
+Example usage:<br/><br/>
+<code_c>
+float4 result = tex2Dgrad(_MainTex, uv, ddx(uv), ddy(uv));
+</code_c>
+
+<h3>tex2Dbias</h3>
+<mono>float4 tex2Dbias(sampler2D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture with a mip level bias<br/>
+Takes a float4, where xy is the uv and w is added to the automatically picked mip level. Positive values make the result blurrier.<br/>
+Only works in the surf function.
+<h4>Reference implementation</h4>
+Example usage:<br/><br/>
+<code_c>
+float4 result = tex2Dbias(_MainTex, float4(uv, 0, bias));
+</code_c>
+
+<h3>tex3D</h3>
+<mono>float4 tex3D(sampler3D s, float3 t);</mono><br/>
+<mono>float4 tex3D(sampler3D s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture<br/>
+Takes a float3 coordinate. The mip level is picked automatically, so it only works in the surf function.
+
+<h3>transpose</h3>
+<mono>float2x2 transpose(float2x2 x);</mono><br/>
+<mono>float3x3 transpose(float3x3 x);</mono><br/>
+<mono>float4x4 transpose(float4x4 x);</mono><br/>
+<mono>float4x3 transpose(float3x4 x);</mono><br/><br/>
+<b>x</b>: The specified matrix.<br/>
+<b>Return Value</b>: The transposed value of the <b>x</b> parameter.<br/><br/>
+returns transpose matrix of a matrix<br/>
+Returns the transpose of the matrix A.
+<h4>Reference implementation</h4>
+transpose for a float3x4 matrix can be implemented like this:<br/><br/>
+<code_c>
+float4x3 transpose(float3x4 A)
+{
+  float4x3 C;
+
+  C[0] = A._m00_m10_m20;
+  C[1] = A._m01_m11_m21;
+  C[2] = A._m02_m12_m22;
+  C[3] = A._m03_m13_m23;
+
+  return C;
+}
+</code_c>
+
+<h3>isnan</h3>
+<mono>bool isnan(float x);</mono><br/>
+<mono>bool2 isnan(float2 x);</mono><br/>
+<mono>bool3 isnan(float3 x);</mono><br/>
+<mono>bool4 isnan(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: Returns a value of the same size as the input, with a value set to True if the <b>x</b> parameter is NAN or QNAN. Otherwise, False.<br/><br/>
+test whether or not a scalar or each vector component is not-a-number<br/>
+Returns whether or not a scalar or each vector component is not-a-number (NaN) Finite and infinite values are not NaN.
+<h4>Reference implementation</h4>
+isnan for float3 vectors could be implemented like this.<br/><br/>
+<code_c>
+bool3 isnan(float3 s)
+{
+  // By IEEE 754 rule, NaN is not equal to NaN
+  return s != s;
+}
+</code_c>
+
+<h3>mad</h3>
+<mono>float mad(float mvalue, float avalue, float bvalue);</mono><br/>
+<mono>float2 mad(float2 mvalue, float2 avalue, float2 bvalue);</mono><br/>
+<mono>float3 mad(float3 mvalue, float3 avalue, float3 bvalue);</mono><br/>
+<mono>float4 mad(float4 mvalue, float4 avalue, float4 bvalue);</mono><br/><br/>
+<b>mvalue</b>: The multiplication value.<br/>
+<b>avalue</b>: The first addition value.<br/>
+<b>bvalue</b>: The second addition value.<br/>
+<b>Return Value</b>: The result of <b>mvalue</b> * <b>avalue</b> + <b>bvalue</b>.<br/><br/>
+Performs an arithmetic multiply/add operation on three values.
+<h4>Reference implementation</h4>
+mad is usually a single instruction, but it is equivalent to:<br/><br/>
+<code_c>
+float mad(float m, float a, float b)
+{
+  return m * a + b;
+}
+</code_c>
+
+<h3>rcp</h3>
+<mono>float rcp(float x);</mono><br/>
+<mono>float2 rcp(float2 x);</mono><br/>
+<mono>float3 rcp(float3 x);</mono><br/>
+<mono>float4 rcp(float4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: The reciprocal of the <b>x</b> parameter.<br/><br/>
+Calculates a fast, approximate, per-component reciprocal.
+<h4>Reference implementation</h4>
+rcp is an approximation of this:<br/><br/>
+<code_c>
+float rcp(float x)
+{
+  return 1.0 / x;
+}
+</code_c>
+
+<h3>tex2Dproj</h3>
+<mono>float4 tex2Dproj(sampler2D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture with a projective divide<br/>
+Takes a float4 and divides xy by w before sampling. Handy for screen-space coordinates like the ones from ComputeScreenPos.
+<h4>Reference implementation</h4>
+tex2Dproj is equivalent to<br/><br/>
+<code_c>
+float4 tex2Dproj(sampler2D s, float4 t)
+{
+  return tex2D(s, t.xy / t.w);
+}
+</code_c>
+
+<h3>asuint</h3>
+<mono>uint asuint(float x);</mono><br/>
+<mono>uint2 asuint(float2 x);</mono><br/>
+<mono>uint3 asuint(float3 x);</mono><br/>
+<mono>uint4 asuint(float4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: The input interpreted as an unsigned integer.<br/><br/>
+returns the 32-bit unsigned integer representation of a float scalar or vector<br/>
+The bits are reinterpreted as they are, the value is not converted. For vectors, each component is reinterpreted separately.
+<h4>Reference implementation</h4>
+asuint behaves like the following C code:<br/><br/>
+<code_c>
+unsigned int asuint(float x)
+{
+  union {
+    float f;
+    unsigned int u;
+  } v;
+
+  v.f = x;
+  return v.u;
+}
+</code_c>
+
+<h3>asfloat</h3>
+<mono>float asfloat(int x);</mono><br/>
+<mono>float2 asfloat(int2 x);</mono><br/>
+<mono>float3 asfloat(int3 x);</mono><br/>
+<mono>float4 asfloat(int4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: The input interpreted as a floating-point number.<br/><br/>
+returns the float value corresponding to a given bit represention.of a scalar int value or vector of int values<br/>
+Returns the IEEE 754 float scalar value or vector values corresponding to a given 32-bit integer bit represention for a scalar int value or vector of int values.<br/>
+This function is based on Java's jave.lang.Float method of the same name. See:<br/>
+  http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html<br/>
+The compiler can typically optimize asfloat so it has no instruction cost.
+<h4>Reference implementation</h4>
+asfloat operates consistent with the following ANSI C code:<br/><br/>
+<code_c>
+float asfloat(int x)
+{
+  union {
+    float f;  // assuming 32-bit IEEE 754 single-precision
+    int i;    // assuming 32-bit 2's complement int
+  } u;
+
+  u.i = x;
+  return u.f;
+}
+</code_c>
+
+<h3>asint</h3>
+<mono>int asint(float x);</mono><br/>
+<mono>int2 asint(float2 x);</mono><br/>
+<mono>int3 asint(float3 x);</mono><br/>
+<mono>int4 asint(float4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: The input interpreted as an integer.<br/><br/>
+returns the 32-bit integer representation of an IEEE 754 floating-point scalar or vector<br/>
+Returns a representation of the specified floating-point scalar value or vector values according to the IEEE 754 floating-point "single format" bit layout.<br/>
+Not-A-Number (NaN) floating-point values are cannonicalized to the integer value 0x7fc00000 regardless of the specific NaN encoding. The sign bit of the NaN is discarded.<br/>
+This function is based on Java's jave.lang.Float method of the same name. See:<br/>
+  http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html
+<h4>Reference implementation</h4>
+asint operates consistent with the following ANSI C code:<br/><br/>
+<code_c>
+int asint(float  x)
+{
+  union {
+    float f;  // assuming 32-bit IEEE 754 single-precision
+    int i;    // assuming 32-bit 2's complement int
+  } u;
+
+  if (isnan(x)) {
+    return 0x7fc00000;
+  } else {
+    u.f = x;
+    return u.i;
+  }
 }
 </code_c>
 
@@ -2375,109 +3326,6 @@ float determinant(float4x4 A) {
 }
 </code_c>
 
-<h3>distance</h3>
-<mono>float distance(float x, float y);</mono><br/>
-<mono>float distance(float2 x, float2 y);</mono><br/>
-<mono>float distance(float3 x, float3 y);</mono><br/>
-<mono>float distance(float4 x, float4 y);</mono><br/><br/>
-<b>x</b>: The first floating-point vector to compare.<br/>
-<b>y</b>: The second floating-point vector to compare.<br/>
-<b>Return Value</b>: A floating-point, scalar value that represents the distance between the <b>x</b> parameter and the <b>y</b> parameter.<br/><br/>
-return the Euclidean distance between two points<br/>
-Returns the Euclidean distance from a first point pt1 to a second point pt2.
-<h4>Reference implementation</h4>
-distance for a float3 vector could be implemented like this.<br/><br/>
-<code_c>
-float distance(float3 pt1, float3 pt2)
-{
-  float3 v = pt2 - pt1;
-  return sqrt(dot(v,v));
-}
-</code_c>
-
-<h3>dot</h3>
-<mono>float dot(float x, float y);</mono><br/>
-<mono>float dot(float2 x, float2 y);</mono><br/>
-<mono>float dot(float3 x, float3 y);</mono><br/>
-<mono>float dot(float4 x, float4 y);</mono><br/><br/>
-<b>x</b>: The first vector.<br/>
-<b>y</b>: The second vector.<br/>
-<b>Return Value</b>: The dot product of the <b>x</b> parameter and the <b>y</b> parameter.<br/><br/>
-returns the scalar dot product of two vectors<br/>
-Returns the scalar dot product of two same-typed vectors a and b.
-<h4>Reference implementation</h4>
-dot for float4 vectors could be implemented this way:<br/><br/>
-<code_c>
-float dot(float4 a, float4 b)
-{
-  return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
-}
-</code_c>
-
-<h3>dst</h3>
-<mono>float4 dst(float4 src0, float4 src1);</mono><br/><br/>
-<b>src0</b>: The first vector.<br/>
-<b>src1</b>: The second vector.<br/>
-<b>Return Value</b>: The computed distance vector.<br/><br/>
-calculates a distance vector<br/>
-An old helper for building light attenuation factors. Given a = (?, d*d, d*d, ?) and b = (?, 1/d, ?, 1/d), it returns (1, d, d*d, 1/d).
-<h4>Reference implementation</h4>
-dst is equivalent to<br/><br/>
-<code_c>
-float4 dst(float4 a, float4 b)
-{
-  return float4(1, a.y * b.y, a.z, b.w);
-}
-</code_c>
-
-<h3>exp</h3>
-<mono>float exp(float x);</mono><br/>
-<mono>float2 exp(float2 x);</mono><br/>
-<mono>float3 exp(float3 x);</mono><br/>
-<mono>float4 exp(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The base-e exponential of the <b>x</b> parameter.<br/><br/>
-returns the base-e exponential of scalars and vectors<br/>
-Returns the base-e exponential a.<br/>
-For vectors, the returned vector contains the base-e exponential of each element of the input vector.
-<h4>Reference implementation</h4>
-<code_c>
-float3 exp(float3 a)
-{
-  float3 rv;
-  int i;
-
-  for (i=0; i<3; i++) {
-    rv[i] = exp(a[i]);  // this is the ANSI C standard library exp()
-  }
-  return rv;
-}
-</code_c>
-
-<h3>exp2</h3>
-<mono>float exp2(float x);</mono><br/>
-<mono>float2 exp2(float2 x);</mono><br/>
-<mono>float3 exp2(float3 x);</mono><br/>
-<mono>float4 exp2(float4 x);</mono><br/><br/>
-<b>x</b>: The specified floating-point value.<br/>
-<b>Return Value</b>: The base 2 exponential of the <b>x</b> parameter.<br/><br/>
-returns the base-2 exponential of scalars and vectors<br/>
-Returns the base-2 exponential a.<br/>
-For vectors, the returned vector contains the base-2 exponential of each element of the input vector.
-<h4>Reference implementation</h4>
-<code_c>
-float3 exp2(float3 a)
-{
-  float3 rv;
-  int i;
-
-  for (i=0; i<3; i++) {
-    rv[i] = exp2(a[i]);  // this is the ANSI C standard library exp2()
-  }
-  return rv;
-}
-</code_c>
-
 <h3>faceforward</h3>
 <mono>float faceforward(float n, float i, float ng);</mono><br/>
 <mono>float2 faceforward(float2 n, float2 i, float2 ng);</mono><br/>
@@ -2500,58 +3348,169 @@ float3 faceforward( float3 N, float3 I, float3 Ng )
 }
 </code_c>
 
-<h3>asint</h3>
-<mono>int asint(float x);</mono><br/>
-<mono>int2 asint(float2 x);</mono><br/>
-<mono>int3 asint(float3 x);</mono><br/>
-<mono>int4 asint(float4 x);</mono><br/><br/>
-<b>x</b>: The input value.<br/>
-<b>Return Value</b>: The input interpreted as an integer.<br/><br/>
-returns the 32-bit integer representation of an IEEE 754 floating-point scalar or vector<br/>
-Returns a representation of the specified floating-point scalar value or vector values according to the IEEE 754 floating-point "single format" bit layout.<br/>
-Not-A-Number (NaN) floating-point values are cannonicalized to the integer value 0x7fc00000 regardless of the specific NaN encoding. The sign bit of the NaN is discarded.<br/>
-This function is based on Java's jave.lang.Float method of the same name. See:<br/>
-  http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html
+<h3>log10</h3>
+<mono>float log10(float x);</mono><br/>
+<mono>float2 log10(float2 x);</mono><br/>
+<mono>float3 log10(float3 x);</mono><br/>
+<mono>float4 log10(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The base-10 logarithm of the <b>x</b> parameter. If the <b>x</b> parameter is negative, this function returns indefinite. If the <b>x</b> is 0, this function returns -INF.<br/><br/>
+returns the base-10 logarithm of scalars and vectors<br/>
+Returns the base-10 logarithm a.<br/>
+For vectors, the returned vector contains the base-10 logarithm of each element of the input vector.
 <h4>Reference implementation</h4>
-asint operates consistent with the following ANSI C code:<br/><br/>
 <code_c>
-int asint(float  x)
+float3 log10(float3 a)
 {
-  union {
-    float f;  // assuming 32-bit IEEE 754 single-precision
-    int i;    // assuming 32-bit 2's complement int
-  } u;
+  float3 rv;
+  int i;
 
-  if (isnan(x)) {
-    return 0x7fc00000;
-  } else {
-    u.f = x;
-    return u.i;
+  for (i=0; i<3; i++) {
+    rv[i] = log10(a[i]);  // this is the ANSI C standard library log10()
   }
+  return rv;
+}
+</code_c>
+log10 is typically implemented with a native base-10 logarithm instruction.
+
+<h3>tanh</h3>
+<mono>float tanh(float x);</mono><br/>
+<mono>float2 tanh(float2 x);</mono><br/>
+<mono>float3 tanh(float3 x);</mono><br/>
+<mono>float4 tanh(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The hyperbolic tangent of the <b>x</b> parameter.<br/><br/>
+returns hyperbolic tangent of scalars and vectors.<br/>
+Returns the hyperbolic tangent of a.<br/>
+For vectors, the returned vector contains the hyperbolic tangent of each element of the input vector.
+<h4>Reference implementation</h4>
+tanh for a scalar float could be implemented like this.<br/><br/>
+<code_c>
+float tanh(float x)
+{
+  float exp2x = exp(2*x);
+  return (exp2x - 1) / (exp2x + 1);
 }
 </code_c>
 
-<h3>asuint</h3>
-<mono>uint asuint(float x);</mono><br/>
-<mono>uint2 asuint(float2 x);</mono><br/>
-<mono>uint3 asuint(float3 x);</mono><br/>
-<mono>uint4 asuint(float4 x);</mono><br/><br/>
-<b>x</b>: The input value.<br/>
-<b>Return Value</b>: The input interpreted as an unsigned integer.<br/><br/>
-returns the 32-bit unsigned integer representation of a float scalar or vector<br/>
-The bits are reinterpreted as they are, the value is not converted. For vectors, each component is reinterpreted separately.
+<h3>sinh</h3>
+<mono>float sinh(float x);</mono><br/>
+<mono>float2 sinh(float2 x);</mono><br/>
+<mono>float3 sinh(float3 x);</mono><br/>
+<mono>float4 sinh(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The hyperbolic sine of the <b>x</b> parameter.<br/><br/>
+returns hyperbolic sine of scalars and vectors.<br/>
+Returns the hyperbolic sine of a.<br/>
+For vectors, the returned vector contains the hyperbolic sine of each element of the input vector.
 <h4>Reference implementation</h4>
-asuint behaves like the following C code:<br/><br/>
+sinh for a scalar float could be implemented like this.<br/><br/>
 <code_c>
-unsigned int asuint(float x)
+float sinh(float x)
 {
-  union {
-    float f;
-    unsigned int u;
-  } v;
+  return 0.5 * (exp(x)-exp(-x));
+}
+</code_c>
 
-  v.f = x;
-  return v.u;
+<h3>cosh</h3>
+<mono>float cosh(float x);</mono><br/>
+<mono>float2 cosh(float2 x);</mono><br/>
+<mono>float3 cosh(float3 x);</mono><br/>
+<mono>float4 cosh(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The hyperbolic cosine of the <b>x</b> parameter.<br/><br/>
+returns hyperbolic cosine of scalars and vectors.<br/>
+Returns the hyperbolic cosine of a.<br/>
+For vectors, the returned vector contains the hyperbolic cosine of each element of the input vector.
+<h4>Reference implementation</h4>
+cosh for a scalar float could be implemented like this.<br/><br/>
+<code_c>
+float cosh(float x)
+{
+  return 0.5 * (exp(x)+exp(-x));
+}
+</code_c>
+
+<h3>modf</h3>
+<mono>float modf(float x, out float ip);</mono><br/>
+<mono>float2 modf(float2 x, out float2 ip);</mono><br/>
+<mono>float3 modf(float3 x, out float3 ip);</mono><br/>
+<mono>float4 modf(float4 x, out float4 ip);</mono><br/><br/>
+<b>x</b>: The x input value.<br/>
+<b>ip</b>: The integer portion of <b>x</b>.<br/>
+<b>Return Value</b>: The signed-fractional portion of x.<br/><br/>
+decompose a float into integer and fractional parts<br/>
+modf returns the integer and fractional parts of x.
+<h4>Reference implementation</h4>
+modf for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float modf(float x, out float ip)
+{
+  ip = trunc(x);
+  return x - ip;
+}
+</code_c>
+
+<h3>isinf</h3>
+<mono>bool isinf(float x);</mono><br/>
+<mono>bool2 isinf(float2 x);</mono><br/>
+<mono>bool3 isinf(float3 x);</mono><br/>
+<mono>bool4 isinf(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: Returns a value of the same size as the input, with a value set to True if the <b>x</b> parameter is +INF or -INF. Otherwise, False.<br/><br/>
+test whether or not a scalar or each vector component is infinite<br/>
+Returns true for positive or negative infinity. Finite values and not-a-number (NaN) values are not infinite.
+<h4>Reference implementation</h4>
+isinf for float3 vectors could be implemented like this.<br/><br/>
+<code_c>
+bool3 isinf(float3 s)
+{
+  // By IEEE 754 rule, 2*Inf equals Inf, and only zero and infinity are equal to themselves doubled
+  return (2*s == s) && (s != 0);
+}
+</code_c>
+
+<h3>isfinite</h3>
+<mono>bool isfinite(float x);</mono><br/>
+<mono>bool2 isfinite(float2 x);</mono><br/>
+<mono>bool3 isfinite(float3 x);</mono><br/>
+<mono>bool4 isfinite(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: Returns a value of the same size as the input, with a value set to True if the <b>x</b> parameter is finite; otherwise False.<br/><br/>
+test whether or not a scalar or each vector component is a finite value<br/>
+Returns whether or not a scalar or each vector component is a finite value. Infinity and not-a-number (NaN) values are not finite.
+<h4>Reference implementation</h4>
+isfinite for float3 vectors could be implemented like this.<br/><br/>
+<code_c>
+bool3 isfinite(float3 s)
+{
+  // By IEEE 754 rule, 2*Inf equals Inf
+  return (s == s) && ((s == 0) || (s != 2*s));
+}
+</code_c>
+
+<h3>countbits</h3>
+<mono>uint countbits(uint value);</mono><br/>
+<mono>uint2 countbits(uint2 value);</mono><br/>
+<mono>uint3 countbits(uint3 value);</mono><br/>
+<mono>uint4 countbits(uint4 value);</mono><br/><br/>
+<b>value</b>: The input value.<br/>
+<b>Return Value</b>: The number of bits.<br/><br/>
+return the number of bits set in a bitfield.<br/>
+Returns the count of set bits (value of 1) in the bitfield x.
+<h4>Reference implementation</h4>
+countbits for an int bitfield can be implemented like this:<br/><br/>
+<code_c>
+int countbits(int x)
+{
+  int i;
+  int res = 0;
+  for(i = 0; i < 32; i++) {
+    int mask = 1 << i;
+    if (x & mask)
+      res ++;
+  }
+  return res;
 }
 </code_c>
 
@@ -2602,66 +3561,44 @@ int firstbitlow(uint x)
 }
 </code_c>
 
-<h3>floor</h3>
-<mono>float floor(float x);</mono><br/>
-<mono>float2 floor(float2 x);</mono><br/>
-<mono>float3 floor(float3 x);</mono><br/>
-<mono>float4 floor(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The largest integer value (returned as a floating-point type) that is less than or equal to the <b>x</b> parameter.<br/><br/>
-returns largest integer not greater than a scalar or each vector component.<br/>
-Returns the floor or largest integer not greater than a scalar or each vector component.
+<h3>reversebits</h3>
+<mono>uint reversebits(uint value);</mono><br/>
+<mono>uint2 reversebits(uint2 value);</mono><br/>
+<mono>uint3 reversebits(uint3 value);</mono><br/>
+<mono>uint4 reversebits(uint4 value);</mono><br/><br/>
+<b>value</b>: The input value.<br/>
+<b>Return Value</b>: The input value, with the bit order reversed.<br/><br/>
+Reverses the order of the bits, per component.
 <h4>Reference implementation</h4>
-floor for a float3 vector could be implemented like this.<br/><br/>
+reversebits for a uint could be implemented like this.<br/><br/>
 <code_c>
-float3 floor(float3 v)
+uint reversebits(uint x)
 {
-  float3 rv;
-  int i;
-
-  for (i=0; i<3; i++) {
-    rv[i] = v[i] - frac(v[i]);
+  uint res = 0;
+  for (int i = 0; i < 32; i++) {
+    res = (res << 1) | (x & 1);
+    x >>= 1;
   }
-  return rv;
+  return res;
 }
 </code_c>
 
-<h3>fmod</h3>
-<mono>float fmod(float x, float y);</mono><br/>
-<mono>float2 fmod(float2 x, float2 y);</mono><br/>
-<mono>float3 fmod(float3 x, float3 y);</mono><br/>
-<mono>float4 fmod(float4 x, float4 y);</mono><br/><br/>
-<b>x</b>: The floating-point dividend.<br/>
-<b>y</b>: The floating-point divisor.<br/>
-<b>Return Value</b>: The floating-point remainder of the <b>x</b> parameter divided by the <b>y</b> parameter.<br/><br/>
-returns the remainder of x/y with the same sign as x<br/>
-fmod returns the remainder of x divided by y with the same sign as x. If y is zero, the result is implementation-defined because of division by zero.<br/>
-For vectors, the returned vector contains the signed remainder of each element of the input vector.
-<h4>Reference implementation</h4>
-fmod for an float2 vector could be implemented as:<br/><br/>
-<code_c>
-float2 fmod(float2 a, float2 b)
-{
-  float2 c = frac(abs(a/b))*abs(b);
-  return (a < 0) ? -c : c;   /* if ( a < 0 ) c = 0-c */
-}
-</code_c>
-
-<h3>frac</h3>
-<mono>float frac(float x);</mono><br/>
-<mono>float2 frac(float2 x);</mono><br/>
-<mono>float3 frac(float3 x);</mono><br/>
-<mono>float4 frac(float4 x);</mono><br/><br/>
+<h3>ldexp</h3>
+<mono>float ldexp(float x, float exp);</mono><br/>
+<mono>float2 ldexp(float2 x, float2 exp);</mono><br/>
+<mono>float3 ldexp(float3 x, float3 exp);</mono><br/>
+<mono>float4 ldexp(float4 x, float4 exp);</mono><br/><br/>
 <b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The fractional part of the <b>x</b> parameter.<br/><br/>
-returns the fractional portion of a scalar or each vector component.<br/>
-Returns the fractional portion of a scalar or each vector component.
+<b>exp</b>: The specified exponent.<br/>
+<b>Return Value</b>: The result of multiplying the <b>x</b> parameter by two, raised to the power of the <b>exp</b> parameter.<br/><br/>
+returns x times 2 rained to n<br/>
+ldexp returns x times 2 raised to the power n.
 <h4>Reference implementation</h4>
-frac for a float scalar could be implemented like this.<br/><br/>
+ldexp for float2 vectors x and n could be implemented as:<br/><br/>
 <code_c>
-float frac(float v)
+float2 ldexp(float2 x, float2 n)
 {
-  return v - floor(v);
+  return x * exp2(n);
 }
 </code_c>
 
@@ -2695,172 +3632,65 @@ float3 frexp(float3 x, out float3 e)
 }
 </code_c>
 
-<h3>fwidth</h3>
-<mono>float fwidth(float x);</mono><br/>
-<mono>float2 fwidth(float2 x);</mono><br/>
-<mono>float3 fwidth(float3 x);</mono><br/>
-<mono>float4 fwidth(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The absolute value of the partial derivatives of the <b>x</b> parameter.<br/><br/>
-returns sum of approximate window-space partial derivatives magnitudes<br/>
-Returns sum of the absolute values of each approximate partial derivative of a with respect to both the window-space (horizontal) x and (vertical) I&lt;y) coordinate.<br/>
-For vectors, the returned vector contains the sum of partial derivative magnitudes of each element of the input vector.<br/>
-This function can be used to approximate the fragment width (hence the name "fwidth") for level-of-detail computations dependent on change in window-space.<br/>
-This function is only available in fragment program profiles (but not all of them).<br/>
-The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent horizontal fragment in the quad-fragment.<br/>
-The partial derivative computation may incorrect when fwidth is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
-The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
-<h4>Reference implementation</h4>
-fwidth for float3 vectors could be implemented this way:<br/><br/>
-<code_c>
-float3 fwidth(float3 a)
-{
-  return abs(ddx(a)) + abs(ddy(a));
-}
-</code_c>
+<h3>texCUBEbias</h3>
+<mono>float4 texCUBEbias(samplerCUBE s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap with a mip level bias<br/>
+Takes a float4, where xyz is the direction and w is added to the automatically picked mip level.
 
-<h3>asfloat</h3>
-<mono>float asfloat(int x);</mono><br/>
-<mono>float2 asfloat(int2 x);</mono><br/>
-<mono>float3 asfloat(int3 x);</mono><br/>
-<mono>float4 asfloat(int4 x);</mono><br/><br/>
-<b>x</b>: The input value.<br/>
-<b>Return Value</b>: The input interpreted as a floating-point number.<br/><br/>
-returns the float value corresponding to a given bit represention.of a scalar int value or vector of int values<br/>
-Returns the IEEE 754 float scalar value or vector values corresponding to a given 32-bit integer bit represention for a scalar int value or vector of int values.<br/>
-This function is based on Java's jave.lang.Float method of the same name. See:<br/>
-  http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html<br/>
-The compiler can typically optimize asfloat so it has no instruction cost.
-<h4>Reference implementation</h4>
-asfloat operates consistent with the following ANSI C code:<br/><br/>
-<code_c>
-float asfloat(int x)
-{
-  union {
-    float f;  // assuming 32-bit IEEE 754 single-precision
-    int i;    // assuming 32-bit 2's complement int
-  } u;
+<h3>texCUBEgrad</h3>
+<mono>float4 texCUBEgrad(samplerCUBE s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>ddx</b>: Rate of change of the surface geometry in the x direction.<br/>
+<b>ddy</b>: Rate of change of the surface geometry in the y direction.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap using explicit derivatives<br/>
+Takes a float3 direction and the float3 derivatives of it in window-space x and y.
 
-  u.i = x;
-  return u.f;
-}
-</code_c>
+<h3>tex3Dlod</h3>
+<mono>float4 tex3Dlod(sampler3D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture at a specific mip level<br/>
+Takes a float4, where xyz is the coordinate and w is the mip level. Works in the vert function too.
 
-<h3>isfinite</h3>
-<mono>bool isfinite(float x);</mono><br/>
-<mono>bool2 isfinite(float2 x);</mono><br/>
-<mono>bool3 isfinite(float3 x);</mono><br/>
-<mono>bool4 isfinite(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: Returns a value of the same size as the input, with a value set to True if the <b>x</b> parameter is finite; otherwise False.<br/><br/>
-test whether or not a scalar or each vector component is a finite value<br/>
-Returns whether or not a scalar or each vector component is a finite value. Infinity and not-a-number (NaN) values are not finite.
-<h4>Reference implementation</h4>
-isfinite for float3 vectors could be implemented like this.<br/><br/>
-<code_c>
-bool3 isfinite(float3 s)
-{
-  // By IEEE 754 rule, 2*Inf equals Inf
-  return (s == s) && ((s == 0) || (s != 2*s));
-}
-</code_c>
+<h3>tex3Dbias</h3>
+<mono>float4 tex3Dbias(sampler3D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture with a mip level bias<br/>
+Takes a float4, where xyz is the coordinate and w is added to the automatically picked mip level.
 
-<h3>isinf</h3>
-<mono>bool isinf(float x);</mono><br/>
-<mono>bool2 isinf(float2 x);</mono><br/>
-<mono>bool3 isinf(float3 x);</mono><br/>
-<mono>bool4 isinf(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: Returns a value of the same size as the input, with a value set to True if the <b>x</b> parameter is +INF or -INF. Otherwise, False.<br/><br/>
-test whether or not a scalar or each vector component is infinite<br/>
-Returns true for positive or negative infinity. Finite values and not-a-number (NaN) values are not infinite.
-<h4>Reference implementation</h4>
-isinf for float3 vectors could be implemented like this.<br/><br/>
-<code_c>
-bool3 isinf(float3 s)
-{
-  // By IEEE 754 rule, 2*Inf equals Inf, and only zero and infinity are equal to themselves doubled
-  return (2*s == s) && (s != 0);
-}
-</code_c>
+<h3>tex3Dgrad</h3>
+<mono>float4 tex3Dgrad(sampler3D s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>ddx</b>: Rate of change of the surface geometry in the x direction.<br/>
+<b>ddy</b>: Rate of change of the surface geometry in the y direction.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture using explicit derivatives<br/>
+Takes a float3 coordinate and the float3 derivatives of it in window-space x and y.
 
-<h3>isnan</h3>
-<mono>bool isnan(float x);</mono><br/>
-<mono>bool2 isnan(float2 x);</mono><br/>
-<mono>bool3 isnan(float3 x);</mono><br/>
-<mono>bool4 isnan(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: Returns a value of the same size as the input, with a value set to True if the <b>x</b> parameter is NAN or QNAN. Otherwise, False.<br/><br/>
-test whether or not a scalar or each vector component is not-a-number<br/>
-Returns whether or not a scalar or each vector component is not-a-number (NaN) Finite and infinite values are not NaN.
-<h4>Reference implementation</h4>
-isnan for float3 vectors could be implemented like this.<br/><br/>
-<code_c>
-bool3 isnan(float3 s)
-{
-  // By IEEE 754 rule, NaN is not equal to NaN
-  return s != s;
-}
-</code_c>
+<h3>tex3Dproj</h3>
+<mono>float4 tex3Dproj(sampler3D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture with a projective divide<br/>
+Takes a float4 and divides xyz by w before sampling.
 
-<h3>ldexp</h3>
-<mono>float ldexp(float x, float exp);</mono><br/>
-<mono>float2 ldexp(float2 x, float2 exp);</mono><br/>
-<mono>float3 ldexp(float3 x, float3 exp);</mono><br/>
-<mono>float4 ldexp(float4 x, float4 exp);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>exp</b>: The specified exponent.<br/>
-<b>Return Value</b>: The result of multiplying the <b>x</b> parameter by two, raised to the power of the <b>exp</b> parameter.<br/><br/>
-returns x times 2 rained to n<br/>
-ldexp returns x times 2 raised to the power n.
-<h4>Reference implementation</h4>
-ldexp for float2 vectors x and n could be implemented as:<br/><br/>
-<code_c>
-float2 ldexp(float2 x, float2 n)
-{
-  return x * exp2(n);
-}
-</code_c>
-
-<h3>length</h3>
-<mono>float length(float x);</mono><br/>
-<mono>float length(float2 x);</mono><br/>
-<mono>float length(float3 x);</mono><br/>
-<mono>float length(float4 x);</mono><br/><br/>
-<b>x</b>: The specified floating-point vector.<br/>
-<b>Return Value</b>: A floating-point scalar that represents the length of the <b>x</b> parameter.<br/><br/>
-return scalar Euclidean length of a vector<br/>
-Returns the Euclidean length of a vector.
-<h4>Reference implementation</h4>
-length for a float3 vector could be implemented like this.<br/><br/>
-<code_c>
-float length(float3 v)
-{
-  return sqrt(dot(v,v));
-}
-</code_c>
-
-<h3>lerp</h3>
-<mono>float lerp(float x, float y, float s);</mono><br/>
-<mono>float2 lerp(float2 x, float2 y, float2 s);</mono><br/>
-<mono>float3 lerp(float3 x, float3 y, float3 s);</mono><br/>
-<mono>float4 lerp(float4 x, float4 y, float4 s);</mono><br/><br/>
-<b>x</b>: The first-floating point value.<br/>
-<b>y</b>: The second-floating point value.<br/>
-<b>s</b>: A value that linearly interpolates between the <b>x</b> parameter and the <b>y</b> parameter.<br/>
-<b>Return Value</b>: The result of the linear interpolation.<br/><br/>
-returns linear interpolation of two scalars or vectors based on a weight<br/>
-Returns the linear interpolation of a and b based on weight w.<br/>
-a and b are either both scalars or both vectors of the same length. The weight w may be a scalar or a vector of the same length as a and b. w can be any value (so is not restricted to be between zero and one); if w has values outside the [0,1] range, it actually extrapolates.<br/>
-lerp returns a when w is zero and returns b when w is one.
-<h4>Reference implementation</h4>
-lerp for float3 vectors for a and b and a float w could be implemented like this:<br/><br/>
-<code_c>
-float3 lerp(float3 a, float3 b, float w)
-{
-  return a + w*(b-a);
-}
-</code_c>
+<h3>texCUBEproj</h3>
+<mono>float4 texCUBEproj(samplerCUBE s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap with a projective divide<br/>
+Takes a float4 and divides xyz by w before sampling. Since dividing a direction by a positive number doesn't change where it points, this is rarely useful.
 
 <h3>lit</h3>
 <mono>float4 lit(float n_dot_l, float n_dot_h, float m);</mono><br/><br/>
@@ -2882,848 +3712,19 @@ float4 lit(float n_dot_l, float n_dot_h, float m)
 }
 </code_c>
 
-<h3>log</h3>
-<mono>float log(float x);</mono><br/>
-<mono>float2 log(float2 x);</mono><br/>
-<mono>float3 log(float3 x);</mono><br/>
-<mono>float4 log(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The base-e logarithm of the <b>x</b> parameter. If the <b>x</b> parameter is negative, this function returns indefinite. If the <b>x</b> parameter is 0, this function returns -INF.<br/><br/>
-returns the natural logarithm of scalars and vectors<br/>
-Returns the natural logarithm a.<br/>
-For vectors, the returned vector contains the natural logarithm of each element of the input vector.
+<h3>dst</h3>
+<mono>float4 dst(float4 src0, float4 src1);</mono><br/><br/>
+<b>src0</b>: The first vector.<br/>
+<b>src1</b>: The second vector.<br/>
+<b>Return Value</b>: The computed distance vector.<br/><br/>
+calculates a distance vector<br/>
+An old helper for building light attenuation factors. Given a = (?, d*d, d*d, ?) and b = (?, 1/d, ?, 1/d), it returns (1, d, d*d, 1/d).
 <h4>Reference implementation</h4>
+dst is equivalent to<br/><br/>
 <code_c>
-float3 log(float3 a)
+float4 dst(float4 a, float4 b)
 {
-  float3 rv;
-  int i;
-
-  for (i=0; i<3; i++) {
-    rv[i] = log(a[i]);  // this is the ANSI C standard library log()
-  }
-  return rv;
-}
-</code_c>
-log is typically implemented with a native base-2 logarithm instruction.
-
-<h3>log10</h3>
-<mono>float log10(float x);</mono><br/>
-<mono>float2 log10(float2 x);</mono><br/>
-<mono>float3 log10(float3 x);</mono><br/>
-<mono>float4 log10(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The base-10 logarithm of the <b>x</b> parameter. If the <b>x</b> parameter is negative, this function returns indefinite. If the <b>x</b> is 0, this function returns -INF.<br/><br/>
-returns the base-10 logarithm of scalars and vectors<br/>
-Returns the base-10 logarithm a.<br/>
-For vectors, the returned vector contains the base-10 logarithm of each element of the input vector.
-<h4>Reference implementation</h4>
-<code_c>
-float3 log10(float3 a)
-{
-  float3 rv;
-  int i;
-
-  for (i=0; i<3; i++) {
-    rv[i] = log10(a[i]);  // this is the ANSI C standard library log10()
-  }
-  return rv;
-}
-</code_c>
-log10 is typically implemented with a native base-10 logarithm instruction.
-
-<h3>log2</h3>
-<mono>float log2(float x);</mono><br/>
-<mono>float2 log2(float2 x);</mono><br/>
-<mono>float3 log2(float3 x);</mono><br/>
-<mono>float4 log2(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The base-2 logarithm of the <b>x</b> parameter. If the <b>x</b> parameter is negative, this function returns indefinite. If the <b>x</b> parameter is 0, this function returns +INF.<br/><br/>
-returns the base-2 logarithm of scalars and vectors<br/>
-Returns the base-2 logarithm a.<br/>
-For vectors, the returned vector contains the base-2 logarithm of each element of the input vector.
-<h4>Reference implementation</h4>
-<code_c>
-float3 log2(float3 a)
-{
-  float3 rv;
-  int i;
-
-  for (i=0; i<3; i++) {
-    rv[i] = log2(a[i]);  // this is the ANSI C standard library log2()
-  }
-  return rv;
-}
-</code_c>
-
-<h3>max</h3>
-<mono>float max(float x, float y);</mono><br/>
-<mono>float2 max(float2 x, float2 y);</mono><br/>
-<mono>float3 max(float3 x, float3 y);</mono><br/>
-<mono>float4 max(float4 x, float4 y);</mono><br/><br/>
-<b>x</b>: The x input value.<br/>
-<b>y</b>: The y input value.<br/>
-<b>Return Value</b>: The <b>x</b> or <b>y</b> parameter, whichever is the largest value.<br/><br/>
-returns the maximum of two scalars or each respective component of two vectors<br/>
-Returns the maximum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b.
-<h4>Reference implementation</h4>
-max for float3 vectors could be implemented this way:<br/><br/>
-<code_c>
-float3 max(float3 a, float3 b)
-{
-  return float3(a.x > b.x ? a.x : b.x,
-                a.y > b.y ? a.y : b.y,
-                a.z > b.z ? a.z : b.z);
-}
-</code_c>
-
-<h3>min</h3>
-<mono>float min(float x, float y);</mono><br/>
-<mono>float2 min(float2 x, float2 y);</mono><br/>
-<mono>float3 min(float3 x, float3 y);</mono><br/>
-<mono>float4 min(float4 x, float4 y);</mono><br/><br/>
-<b>x</b>: The x input value.<br/>
-<b>y</b>: The y input value.<br/>
-<b>Return Value</b>: The <b>x</b> or <b>y</b> parameter, whichever is the smallest value.<br/><br/>
-returns the minimum of two scalars or each respective component of two vectors<br/>
-Returns the minimum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b.
-<h4>Reference implementation</h4>
-min for float3 vectors could be implemented this way:<br/><br/>
-<code_c>
-float3 min(float3 a, float3 b)
-{
-  return float3(a.x < b.x ? a.x : b.x,
-                a.y < b.y ? a.y : b.y,
-                a.z < b.z ? a.z : b.z);
-}
-</code_c>
-
-<h3>modf</h3>
-<mono>float modf(float x, out float ip);</mono><br/>
-<mono>float2 modf(float2 x, out float2 ip);</mono><br/>
-<mono>float3 modf(float3 x, out float3 ip);</mono><br/>
-<mono>float4 modf(float4 x, out float4 ip);</mono><br/><br/>
-<b>x</b>: The x input value.<br/>
-<b>ip</b>: The integer portion of <b>x</b>.<br/>
-<b>Return Value</b>: The signed-fractional portion of x.<br/><br/>
-decompose a float into integer and fractional parts<br/>
-modf returns the integer and fractional parts of x.
-<h4>Reference implementation</h4>
-modf for a float scalar could be implemented like this.<br/><br/>
-<code_c>
-float modf(float x, out float ip)
-{
-  ip = trunc(x);
-  return x - ip;
-}
-</code_c>
-
-<h3>mul</h3>
-<mono>float4 mul(float4x4 x, float4 y);</mono><br/>
-<mono>float4 mul(float4 x, float4x4 y);</mono><br/>
-<mono>float4x4 mul(float4x4 x, float4x4 y);</mono><br/>
-<mono>float3 mul(float3x3 x, float3 y);</mono><br/>
-<mono>float3 mul(float3 x, float3x3 y);</mono><br/>
-<mono>float3x3 mul(float3x3 x, float3x3 y);</mono><br/><br/>
-<b>x</b>: The x input value. If x is a vector, it treated as a row vector.<br/>
-<b>y</b>: The y input value. If y is a vector, it treated as a column vector.<br/>
-<b>Return Value</b>: The result of x times y. The result has the dimension x-rows x y-columns.<br/><br/>
-multiply a matrix by a column vector, row vector by a matrix, or matrix by a matrix<br/>
-Returns the vector result of multiplying a matrix M by a column vector v; a row vector v by a matrix M; or a matrix A by a second matrix B.<br/>
-The following are algebrically equal (if not necessarily numerically equal):<br/>
-mul(M,v) == mul(v, tranpose(M))<br/>
-mul(v,M) == mul(tranpose(M), v)
-<h4>Reference implementation</h4>
-mul for a float4x3 matrix by a float3 column vector could be implemented this way:<br/><br/>
-<code_c>
-float4 mul(float4x3 M, float3 v)
-{
-  float4 r;
-
-  r.x = dot( M._m00_m01_m02, v );
-  r.y = dot( M._m10_m11_m12, v );
-  r.z = dot( M._m20_m21_m22, v );
-  r.w = dot( M._m30_m31_m32, v );
-
-  return r;
-}
-</code_c>
-
-<h3>normalize</h3>
-<mono>float2 normalize(float2 x);</mono><br/>
-<mono>float3 normalize(float3 x);</mono><br/>
-<mono>float4 normalize(float4 x);</mono><br/><br/>
-<b>x</b>: The specified floating-point vector.<br/>
-<b>Return Value</b>: The normalized <b>x</b> parameter. If the length of the <b>x</b> parameter is 0, the result is indefinite.<br/><br/>
-normalizes a vector<br/>
-Returns the normalized version of a vector, meaning a vector in the same direction as the original vector but with a Euclidean length of one.
-<h4>Reference implementation</h4>
-normalize for a float3 vector could be implemented like this.<br/><br/>
-<code_c>
-float3 normalize(float3 v)
-{
-  return rsqrt(dot(v,v))*v;
-}
-</code_c>
-
-<h3>pow</h3>
-<mono>float pow(float x, float y);</mono><br/>
-<mono>float2 pow(float2 x, float2 y);</mono><br/>
-<mono>float3 pow(float3 x, float3 y);</mono><br/>
-<mono>float4 pow(float4 x, float4 y);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>y</b>: The specified power.<br/>
-<b>Return Value</b>: The <b>x</b> parameter raised to the power of the <b>y</b> parameter.<br/><br/>
-returns x to the y-th power of scalars and vectors<br/>
-Returns x to the power y.<br/>
-For vectors, the returned vector contains the power of each element of the base vector raised to the respective element of the exponent vector.
-<h4>Reference implementation</h4>
-pow for float3 vectors could be implemented this way:<br/><br/>
-<code_c>
-float3 pow(float3 x, float3 y)
-{
-  float3 rv;
-
-  for (int i=0; i<3; i++) {
-    rv[i] = exp(y[i] * log(x[i]));
-  }
-  return rv;
-}
-</code_c>
-
-<h3>radians</h3>
-<mono>float radians(float x);</mono><br/>
-<mono>float2 radians(float2 x);</mono><br/>
-<mono>float3 radians(float3 x);</mono><br/>
-<mono>float4 radians(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The <b>x</b> parameter converted from degrees to radians.<br/><br/>
-converts values of scalars and vectors from degrees to radians<br/>
-Returns the scalar or vector converted from degrees to radians.<br/>
-For vectors, the returned vector contains each element of the input vector converted from degrees to radians.
-<h4>Reference implementation</h4>
-radians for a float scalar could be implemented like this.<br/><br/>
-<code_c>
-float radians(float a)
-{
-  return 0.017453292 * a;
-}
-</code_c>
-
-<h3>reflect</h3>
-<mono>float2 reflect(float2 i, float2 n);</mono><br/>
-<mono>float3 reflect(float3 i, float3 n);</mono><br/>
-<mono>float4 reflect(float4 i, float4 n);</mono><br/><br/>
-<b>i</b>: A floating-point, incident vector.<br/>
-<b>n</b>: A floating-point, normal vector.<br/>
-<b>Return Value</b>: A floating-point, reflection vector.<br/><br/>
-returns the reflectiton vector given an incidence vector and a normal vector.<br/>
-Returns the reflectiton vector given an incidence vector i and a normal vector n. The resulting vector is the identical number of components as the two input vectors.<br/>
-The normal vector n should be normalized. If n is normalized, the output vector will have the same length as the input incidence vector i.
-<h4>Reference implementation</h4>
-reflect for float3 vectors could be implemented this way:<br/><br/>
-<code_c>
-float3 reflect( float3 i, float3 n )
-{
-  return i - 2.0 * n * dot(n,i);
-}
-</code_c>
-
-<h3>refract</h3>
-<mono>float2 refract(float2 i, float2 n, float &#951;);</mono><br/>
-<mono>float3 refract(float3 i, float3 n, float &#951;);</mono><br/>
-<mono>float4 refract(float4 i, float4 n, float &#951;);</mono><br/><br/>
-<b>i</b>: A floating-point, ray direction vector.<br/>
-<b>n</b>: A floating-point, surface normal vector.<br/>
-<b>&#951;</b>: A floating-point, refraction index scalar.<br/>
-<b>Return Value</b>: A floating-point, refraction vector. If the angle between the entering ray i and the surface normal n is too great for a given refraction index &#951;, the return value is (0,0,0).<br/><br/>
-computes a refraction vector.<br/>
-Returns a refraction vector given an incidence vector, a normal vector for a surface, and a ratio of indices of refraction at the surface's interface.<br/>
-The incidence vector i and normal vector n should be normalized.
-<h4>Reference implementation</h4>
-refract for float3 vectors could be implemented this way:<br/><br/>
-<code_c>
-float3 refract( float3 i, float3 n, float eta )
-{
-  float cosi = dot(-i, n);
-  float cost2 = 1.0f - eta * eta * (1.0f - cosi*cosi);
-  float3 t = eta*i + ((eta*cosi - sqrt(abs(cost2))) * n);
-  return t * (float3)(cost2 > 0);
-}
-</code_c>
-
-<h3>round</h3>
-<mono>float round(float x);</mono><br/>
-<mono>float2 round(float2 x);</mono><br/>
-<mono>float3 round(float3 x);</mono><br/>
-<mono>float4 round(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The <b>x</b> parameter, rounded to the nearest integer within a floating-point type.<br/><br/>
-returns the rounded value of scalars or vectors<br/>
-Returns the rounded value of a scalar or vector.<br/>
-For vectors, the returned vector contains the rounded value of each element of the input vector.<br/>
-The round operation returns the nearest integer to the operand. The value returned by round() if the fractional portion of the operand is 0.5 is profile dependent. On older profiles without built-in round() support, round-to-nearest up rounding is used. On profiles newer than fp40/vp40, round-to-nearest even is used.
-<h4>Reference implementation</h4>
-round for float could be implemented this way:<br/><br/>
-<code_c>
-// round-to-nearest even profiles
-float round(float a)
-{
-  float x = a + 0.5;
-  float f = floor(x);
-  float r;
-  if (x == f) {
-    if (a > 0)
-      r = f - fmod(f, 2);
-    else
-      r = f + fmod(f, 2);
-  } else
-    r = f;
-  return r;
-}
-// round-to-nearest up profiles
-float round(float a)
-{
-  return floor(a + 0.5);
-}
-</code_c>
-
-<h3>rsqrt</h3>
-<mono>float rsqrt(float x);</mono><br/>
-<mono>float2 rsqrt(float2 x);</mono><br/>
-<mono>float3 rsqrt(float3 x);</mono><br/>
-<mono>float4 rsqrt(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The reciprocal of the square root of the <b>x</b> parameter.<br/><br/>
-returns reciprocal square root of scalars and vectors.<br/>
-Returns an approximation to the reciprocal square root of a.<br/>
-For vectors, the returned vector contains the reciprocal square root of each element of the input vector.<br/>
-The reciprocal square root of zero is ideally infinity. The reciprocal square root of negative values ideally returns NaN (Not a Number).
-<h4>Reference implementation</h4>
-rsqrt is best implemented as a native reciprocal square root instruction, however rsqrt may be implemented via a pow function:<br/><br/>
-<code_c>
-float3 rsqrt(float3 a)
-{
-  return pow(a, -0.5);
-}
-</code_c>
-
-<h3>saturate</h3>
-<mono>float saturate(float x);</mono><br/>
-<mono>float2 saturate(float2 x);</mono><br/>
-<mono>float3 saturate(float3 x);</mono><br/>
-<mono>float4 saturate(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value.<br/>
-<b>Return Value</b>: The <b>x</b> parameter, clamped within the range of 0 to 1.<br/><br/>
-returns x saturated to the range [0,1].<br/>
-Returns x saturated to the range [0,1] as follows:<br/>
-    1) Returns 0 if x is less than 0; else<br/>
-    2) Returns 1 if x is greater than 1; else<br/>
-    3) Returns x otherwise.<br/>
-For vectors, the returned vector contains the saturated result of each element of the vector x saturated to [0,1].
-<h4>Reference implementation</h4>
-saturate for float scalars could be implemented like this.<br/><br/>
-<code_c>
-float saturate(float x)
-{
-  return max(0, min(1, x));
-}
-</code_c>
-
-<h3>sign</h3>
-<mono>int sign(float x);</mono><br/>
-<mono>int2 sign(float2 x);</mono><br/>
-<mono>int3 sign(float3 x);</mono><br/>
-<mono>int4 sign(float4 x);</mono><br/><br/>
-<b>x</b>: The input value.<br/>
-<b>Return Value</b>: Returns -1 if <b>x</b> is less than zero; 0 if <b>x</b> equals zero; and 1 if <b>x</b> is greater than zero.<br/><br/>
-returns sign of scalar or each vector component.<br/>
-Returns positive one, zero, or negative one for each of the components of x based on the component's sign.<br/>
-    1) Returns -1 component if the respective component of x is negative.<br/>
-    2) Returns 0 component if the respective component of x is zero.<br/>
-    3) Returns 1 component if the respective component of x is positive.<br/>
-    4) Ideally, NaN returns NaN.
-<h4>Reference implementation</h4>
-sign for float3 could be implemented like this.<br/><br/>
-<code_c>
-float3 sign(float3 a)
-{
-  float3 val = a > 0;
-  return val - (a < 0);
-}
-</code_c>
-
-<h3>sin</h3>
-<mono>float sin(float x);</mono><br/>
-<mono>float2 sin(float2 x);</mono><br/>
-<mono>float3 sin(float3 x);</mono><br/>
-<mono>float4 sin(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value, in radians.<br/>
-<b>Return Value</b>: The sine of the <b>x</b> parameter.<br/><br/>
-returns sine of scalars and vectors.<br/>
-Returns the sine of a in radians. The return value is in the range [-1,+1].<br/>
-For vectors, the returned vector contains the sine of each element of the input vector.
-<h4>Reference implementation</h4>
-sin is best implemented as a native sine instruction, however sin for a float scalar could be implemented by an approximation like this.<br/><br/>
-<code_c>
-float sin(float a)
-{
-  /* C simulation gives a max absolute error of less than 1.8e-7 */
-  float4 c0 = float4( 0.0,            0.5,
-                      1.0,            0.0            );
-  float4 c1 = float4( 0.25,          -9.0,
-                      0.75,           0.159154943091 );
-  float4 c2 = float4( 24.9808039603, -24.9808039603,
-                     -60.1458091736,  60.1458091736  );
-  float4 c3 = float4( 85.4537887573, -85.4537887573,
-                     -64.9393539429,  64.9393539429  );
-  float4 c4 = float4( 19.7392082214, -19.7392082214,
-                     -1.0,            1.0            );
-
-  /* r0.x = sin(a) */
-  float3 r0, r1, r2;
-
-  r1.x  = c1.w * a - c1.x;                // only difference from cos!
-  r1.y  = frac( r1.x );                   // and extract fraction
-  r2.x  = (float) ( r1.y < c1.x );        // range check: 0.0 to 0.25
-  r2.yz = (float2) ( r1.yy >= c1.yz );    // range check: 0.75 to 1.0
-  r2.y  = dot( r2, c4.zwz );              // range check: 0.25 to 0.75
-  r0    = c0.xyz - r1.yyy;                // range centering
-  r0    = r0 * r0;
-  r1    = c2.xyx * r0 + c2.zwz;           // start power series
-  r1    =     r1 * r0 + c3.xyx;
-  r1    =     r1 * r0 + c3.zwz;
-  r1    =     r1 * r0 + c4.xyx;
-  r1    =     r1 * r0 + c4.zwz;
-  r0.x  = dot( r1, -r2 );                 // range extract
-
-  return r0.x;
-}
-</code_c>
-
-<h3>sincos</h3>
-<mono>void sincos(float x, out float s, out float c);</mono><br/>
-<mono>void sincos(float2 x, out float2 s, out float2 c);</mono><br/>
-<mono>void sincos(float3 x, out float3 s, out float3 c);</mono><br/>
-<mono>void sincos(float4 x, out float4 s, out float4 c);</mono><br/><br/>
-<b>x</b>: The specified value, in radians.<br/>
-<b>s</b>: Returns the sine of x.<br/>
-<b>c</b>: Returns the cosine of x.<br/>
-<b>Return Value</b>: None.<br/><br/>
-returns sine and cosine of scalars and vectors.<br/>
-Outputs to s the sine of a in radians, and outputs to c the cosine of a in radians. The output values are in the range [-1,+1].<br/>
-For vectors, the output vectors contains the sine or cosine respectively of each element of the input vector.
-<h4>Reference implementation</h4>
-sincos for float3 vectors could be implemented like this.<br/><br/>
-<code_c>
-void sincos(float3 a, out float3 s, out float3 c)
-{
-  int i;
-
-  for (i=0; i<3; i++) {
-    s[i] = sin(a[i]);
-    c[i] = cos(a[i]);
-  }
-}
-</code_c>
-
-<h3>sinh</h3>
-<mono>float sinh(float x);</mono><br/>
-<mono>float2 sinh(float2 x);</mono><br/>
-<mono>float3 sinh(float3 x);</mono><br/>
-<mono>float4 sinh(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value, in radians.<br/>
-<b>Return Value</b>: The hyperbolic sine of the <b>x</b> parameter.<br/><br/>
-returns hyperbolic sine of scalars and vectors.<br/>
-Returns the hyperbolic sine of a.<br/>
-For vectors, the returned vector contains the hyperbolic sine of each element of the input vector.
-<h4>Reference implementation</h4>
-sinh for a scalar float could be implemented like this.<br/><br/>
-<code_c>
-float sinh(float x)
-{
-  return 0.5 * (exp(x)-exp(-x));
-}
-</code_c>
-
-<h3>smoothstep</h3>
-<mono>float smoothstep(float min, float max, float x);</mono><br/>
-<mono>float2 smoothstep(float2 min, float2 max, float2 x);</mono><br/>
-<mono>float3 smoothstep(float3 min, float3 max, float3 x);</mono><br/>
-<mono>float4 smoothstep(float4 min, float4 max, float4 x);</mono><br/><br/>
-<b>min</b>: The minimum range of the <b>x</b> parameter.<br/>
-<b>max</b>: The maximum range of the <b>x</b> parameter.<br/>
-<b>x</b>: The specified value to be interpolated.<br/>
-<b>Return Value</b>: Returns 0 if <b>x</b> is less than <b>min</b>; 1 if <b>x</b> is greater than <b>max</b>; otherwise, a value between 0 and 1 if <b>x</b> is in the range [<b>min</b>, <b>max</b>].<br/><br/>
-interpolate smoothly between two input values based on a third<br/>
-Interpolates smoothly from 0 to 1 based on x compared to a and b.<br/>
-    1) Returns 0 if x < a < b or x > a > b<br/>
-    1) Returns 1 if x < b < a or x > b > a<br/>
-    3) Returns a value in the range [0,1] for the domain [a,b].<br/>
-The slope of smoothstep(a,b,a) and smoothstep(a,b,b) is zero.<br/>
-For vectors, the returned vector contains the smooth interpolation of each element of the vector x.
-<h4>Reference implementation</h4>
-smoothstep for float scalars could be implemented this way:<br/><br/>
-<code_c>
-float smoothstep(float a, float b, float x)
-{
-    float t = saturate((x - a)/(b - a));
-    return t*t*(3.0 - (2.0*t));
-}
-</code_c>
-
-<h3>sqrt</h3>
-<mono>float sqrt(float x);</mono><br/>
-<mono>float2 sqrt(float2 x);</mono><br/>
-<mono>float3 sqrt(float3 x);</mono><br/>
-<mono>float4 sqrt(float4 x);</mono><br/><br/>
-<b>x</b>: The specified floating-point value.<br/>
-<b>Return Value</b>: The square root of the <b>x</b> parameter, per component.<br/><br/>
-returns square root of scalars and vectors.<br/>
-Returns the square root of a.<br/>
-For vectors, the returned vector contains the square root of each element of the input vector.<br/>
-The square root of zero is zero.<br/>
-Ideally, the square root of negative values returns NaN (Not a Number).<br/>
-sqrt often implemented as the reciprocal of a reciporcal squrare root approximation in older profiles.
-<h4>Reference implementation</h4>
-sqrt is best implemented as a native square root instruction, however sqrt may be implemented via a rsqrt function:<br/><br/>
-<code_c>
-float3 sqrt(float3 a)
-{
-  return 1.0 / rsqrt(a);
-}
-</code_c>
-
-<h3>step</h3>
-<mono>float step(float y, float x);</mono><br/>
-<mono>float2 step(float2 y, float2 x);</mono><br/>
-<mono>float3 step(float3 y, float3 x);</mono><br/>
-<mono>float4 step(float4 y, float4 x);</mono><br/><br/>
-<b>y</b>: The first floating-point value to compare.<br/>
-<b>x</b>: The second floating-point value to compare.<br/>
-<b>Return Value</b>: 1 if the <b>x</b> parameter is greater than or equal to the <b>y</b> parameter; otherwise, 0.<br/><br/>
-implement a step function returning either zero or one<br/>
-Implements a step function returning one for each component of x that is greater than or equal to the corresponding component in the reference vector a, and zero otherwise.
-<h4>Reference implementation</h4>
-step for float3 vectors could be implemented this way:<br/><br/>
-<code_c>
-float3 step(float3 a, float3 x)
-{
-  return x >= a;
-}
-</code_c>
-
-<h3>tan</h3>
-<mono>float tan(float x);</mono><br/>
-<mono>float2 tan(float2 x);</mono><br/>
-<mono>float3 tan(float3 x);</mono><br/>
-<mono>float4 tan(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value, in radians.<br/>
-<b>Return Value</b>: The tangent of the <b>x</b> parameter.<br/><br/>
-returns tangent of scalars and vectors.<br/>
-Returns the tangent of a in radians.<br/>
-For vectors, the returned vector contains the tangent of each element of the input vector.
-<h4>Reference implementation</h4>
-tan can be implemented in terms of the sin and cos functions like this:<br/><br/>
-<code_c>
-float tan(float a) {
-  float s, c;
-  sincos(a, s, c);
-  return s / c;
-}
-</code_c>
-
-<h3>tanh</h3>
-<mono>float tanh(float x);</mono><br/>
-<mono>float2 tanh(float2 x);</mono><br/>
-<mono>float3 tanh(float3 x);</mono><br/>
-<mono>float4 tanh(float4 x);</mono><br/><br/>
-<b>x</b>: The specified value, in radians.<br/>
-<b>Return Value</b>: The hyperbolic tangent of the <b>x</b> parameter.<br/><br/>
-returns hyperbolic tangent of scalars and vectors.<br/>
-Returns the hyperbolic tangent of a.<br/>
-For vectors, the returned vector contains the hyperbolic tangent of each element of the input vector.
-<h4>Reference implementation</h4>
-tanh for a scalar float could be implemented like this.<br/><br/>
-<code_c>
-float tanh(float x)
-{
-  float exp2x = exp(2*x);
-  return (exp2x - 1) / (exp2x + 1);
-}
-</code_c>
-
-<h3>tex2D</h3>
-<mono>float4 tex2D(sampler2D s, float2 t);</mono><br/>
-<mono>float4 tex2D(sampler2D s, float2 t, float2 ddx, float2 ddy);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 2D texture<br/>
-The mip level is picked automatically from how fast the uv changes between neighbouring pixels.<br/>
-Because of that it only works in the surf function, not in the vert function. Use tex2Dlod there instead.
-<h4>Reference implementation</h4>
-tex2D is equivalent to sampling with the screen-space derivatives of the uv:<br/><br/>
-<code_c>
-float4 tex2D(sampler2D s, float2 uv)
-{
-  return tex2Dgrad(s, uv, ddx(uv), ddy(uv));
-}
-</code_c>
-
-<h3>tex2Dbias</h3>
-<mono>float4 tex2Dbias(sampler2D s, float4 t);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 2D texture with a mip level bias<br/>
-Takes a float4, where xy is the uv and w is added to the automatically picked mip level. Positive values make the result blurrier.<br/>
-Only works in the surf function.
-<h4>Reference implementation</h4>
-Example usage:<br/><br/>
-<code_c>
-float4 result = tex2Dbias(_MainTex, float4(uv, 0, bias));
-</code_c>
-
-<h3>tex2Dgrad</h3>
-<mono>float4 tex2Dgrad(sampler2D s, float2 t, float2 ddx, float2 ddy);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinates.<br/>
-<b>ddx</b>: Rate of change of the surface geometry in the x direction.<br/>
-<b>ddy</b>: Rate of change of the surface geometry in the y direction.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 2D texture using explicit derivatives<br/>
-Instead of measuring how fast the uv changes, the derivatives are passed in, and the mip level is picked from them.<br/>
-Useful when the uv jumps, for example with frac() or triplanar mapping, which would otherwise cause seams.
-<h4>Reference implementation</h4>
-Example usage:<br/><br/>
-<code_c>
-float4 result = tex2Dgrad(_MainTex, uv, ddx(uv), ddy(uv));
-</code_c>
-
-<h3>tex2Dlod</h3>
-<mono>float4 tex2Dlod(sampler2D s, float4 t);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 2D texture at a specific mip level<br/>
-Takes a float4, where xy is the uv and w is the mip level. 0 is the full resolution texture.<br/>
-Works in both the vert function and the surf function.
-<h4>Reference implementation</h4>
-Example usage:<br/><br/>
-<code_c>
-float4 result = tex2Dlod(_MainTex, float4(uv, 0, mip));
-</code_c>
-
-<h3>tex2Dproj</h3>
-<mono>float4 tex2Dproj(sampler2D s, float4 t);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 2D texture with a projective divide<br/>
-Takes a float4 and divides xy by w before sampling. Handy for screen-space coordinates like the ones from ComputeScreenPos.
-<h4>Reference implementation</h4>
-tex2Dproj is equivalent to<br/><br/>
-<code_c>
-float4 tex2Dproj(sampler2D s, float4 t)
-{
-  return tex2D(s, t.xy / t.w);
-}
-</code_c>
-
-<h3>tex3D</h3>
-<mono>float4 tex3D(sampler3D s, float3 t);</mono><br/>
-<mono>float4 tex3D(sampler3D s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 3D texture<br/>
-Takes a float3 coordinate. The mip level is picked automatically, so it only works in the surf function.
-
-<h3>tex3Dbias</h3>
-<mono>float4 tex3Dbias(sampler3D s, float4 t);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 3D texture with a mip level bias<br/>
-Takes a float4, where xyz is the coordinate and w is added to the automatically picked mip level.
-
-<h3>tex3Dgrad</h3>
-<mono>float4 tex3Dgrad(sampler3D s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>ddx</b>: Rate of change of the surface geometry in the x direction.<br/>
-<b>ddy</b>: Rate of change of the surface geometry in the y direction.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 3D texture using explicit derivatives<br/>
-Takes a float3 coordinate and the float3 derivatives of it in window-space x and y.
-
-<h3>tex3Dlod</h3>
-<mono>float4 tex3Dlod(sampler3D s, float4 t);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 3D texture at a specific mip level<br/>
-Takes a float4, where xyz is the coordinate and w is the mip level. Works in the vert function too.
-
-<h3>tex3Dproj</h3>
-<mono>float4 tex3Dproj(sampler3D s, float4 t);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a 3D texture with a projective divide<br/>
-Takes a float4 and divides xyz by w before sampling.
-
-<h3>texCUBE</h3>
-<mono>float4 texCUBE(samplerCUBE s, float3 t);</mono><br/>
-<mono>float4 texCUBE(samplerCUBE s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a cubemap<br/>
-Takes a float3 direction, it does not need to be normalized. The mip level is picked automatically, so it only works in the surf function.
-
-<h3>texCUBEbias</h3>
-<mono>float4 texCUBEbias(samplerCUBE s, float4 t);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a cubemap with a mip level bias<br/>
-Takes a float4, where xyz is the direction and w is added to the automatically picked mip level.
-
-<h3>texCUBEgrad</h3>
-<mono>float4 texCUBEgrad(samplerCUBE s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>ddx</b>: Rate of change of the surface geometry in the x direction.<br/>
-<b>ddy</b>: Rate of change of the surface geometry in the y direction.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a cubemap using explicit derivatives<br/>
-Takes a float3 direction and the float3 derivatives of it in window-space x and y.
-
-<h3>texCUBElod</h3>
-<mono>float4 texCUBElod(samplerCUBE s, float4 t);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a cubemap at a specific mip level<br/>
-Takes a float4, where xyz is the direction and w is the mip level. Works in the vert function too.<br/>
-Useful for blurry reflections, by picking a higher mip level for rougher surfaces.
-
-<h3>texCUBEproj</h3>
-<mono>float4 texCUBEproj(samplerCUBE s, float4 t);</mono><br/><br/>
-<b>s</b>: The sampler state.<br/>
-<b>t</b>: The texture coordinate.<br/>
-<b>Return Value</b>: The value of the texture data.<br/><br/>
-samples a cubemap with a projective divide<br/>
-Takes a float4 and divides xyz by w before sampling. Since dividing a direction by a positive number doesn't change where it points, this is rarely useful.
-
-<h3>transpose</h3>
-<mono>float2x2 transpose(float2x2 x);</mono><br/>
-<mono>float3x3 transpose(float3x3 x);</mono><br/>
-<mono>float4x4 transpose(float4x4 x);</mono><br/>
-<mono>float4x3 transpose(float3x4 x);</mono><br/><br/>
-<b>x</b>: The specified matrix.<br/>
-<b>Return Value</b>: The transposed value of the <b>x</b> parameter.<br/><br/>
-returns transpose matrix of a matrix<br/>
-Returns the transpose of the matrix A.
-<h4>Reference implementation</h4>
-transpose for a float3x4 matrix can be implemented like this:<br/><br/>
-<code_c>
-float4x3 transpose(float3x4 A)
-{
-  float4x3 C;
-
-  C[0] = A._m00_m10_m20;
-  C[1] = A._m01_m11_m21;
-  C[2] = A._m02_m12_m22;
-  C[3] = A._m03_m13_m23;
-
-  return C;
-}
-</code_c>
-
-<h3>trunc</h3>
-<mono>float trunc(float x);</mono><br/>
-<mono>float2 trunc(float2 x);</mono><br/>
-<mono>float3 trunc(float3 x);</mono><br/>
-<mono>float4 trunc(float4 x);</mono><br/><br/>
-<b>x</b>: The specified input.<br/>
-<b>Return Value</b>: The input value truncated to an integer component.<br/><br/>
-returns the integer part of a scalar or each vector component, rounded toward zero.<br/>
-Returns the integral value nearest to but no larger in magnitude than x.
-<h4>Reference implementation</h4>
-trunc for a float3 vector could be implemented like this.<br/><br/>
-<code_c>
-float3 trunc(float3 v)
-{
-  float3 rv;
-  int i;
-
-  for (i=0; i<3; i++) {
-    float x = v[i];
-
-    rv[i] = x < 0 ? -floor(-x) : floor(x);
-  }
-  return rv;
-}
-</code_c>
-
-<h3>reversebits</h3>
-<mono>uint reversebits(uint value);</mono><br/>
-<mono>uint2 reversebits(uint2 value);</mono><br/>
-<mono>uint3 reversebits(uint3 value);</mono><br/>
-<mono>uint4 reversebits(uint4 value);</mono><br/><br/>
-<b>value</b>: The input value.<br/>
-<b>Return Value</b>: The input value, with the bit order reversed.<br/><br/>
-Reverses the order of the bits, per component.
-<h4>Reference implementation</h4>
-reversebits for a uint could be implemented like this.<br/><br/>
-<code_c>
-uint reversebits(uint x)
-{
-  uint res = 0;
-  for (int i = 0; i < 32; i++) {
-    res = (res << 1) | (x & 1);
-    x >>= 1;
-  }
-  return res;
-}
-</code_c>
-
-<h3>rcp</h3>
-<mono>float rcp(float x);</mono><br/>
-<mono>float2 rcp(float2 x);</mono><br/>
-<mono>float3 rcp(float3 x);</mono><br/>
-<mono>float4 rcp(float4 x);</mono><br/><br/>
-<b>x</b>: The input value.<br/>
-<b>Return Value</b>: The reciprocal of the <b>x</b> parameter.<br/><br/>
-Calculates a fast, approximate, per-component reciprocal.
-<h4>Reference implementation</h4>
-rcp is an approximation of this:<br/><br/>
-<code_c>
-float rcp(float x)
-{
-  return 1.0 / x;
-}
-</code_c>
-
-<h3>mad</h3>
-<mono>float mad(float mvalue, float avalue, float bvalue);</mono><br/>
-<mono>float2 mad(float2 mvalue, float2 avalue, float2 bvalue);</mono><br/>
-<mono>float3 mad(float3 mvalue, float3 avalue, float3 bvalue);</mono><br/>
-<mono>float4 mad(float4 mvalue, float4 avalue, float4 bvalue);</mono><br/><br/>
-<b>mvalue</b>: The multiplication value.<br/>
-<b>avalue</b>: The first addition value.<br/>
-<b>bvalue</b>: The second addition value.<br/>
-<b>Return Value</b>: The result of <b>mvalue</b> * <b>avalue</b> + <b>bvalue</b>.<br/><br/>
-Performs an arithmetic multiply/add operation on three values.
-<h4>Reference implementation</h4>
-mad is usually a single instruction, but it is equivalent to:<br/><br/>
-<code_c>
-float mad(float m, float a, float b)
-{
-  return m * a + b;
+  return float4(1, a.y * b.y, a.z, b.w);
 }
 </code_c>
 
