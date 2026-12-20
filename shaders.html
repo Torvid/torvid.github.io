@@ -52,7 +52,7 @@
             "block-prop-color": "Color parameter, gets multiplied with the texture in the surf function. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/6000.1/Documentation/Manual/SL-Properties.html\">Properties block reference in ShaderLab</a>",
             "block-prop-maintex": "Main texture, gets sampled in the surf function. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/6000.1/Documentation/Manual/SL-Properties.html\">Properties block reference in ShaderLab</a>",
             "block-prop-gloss": "Gloss parameter, used to describe how smooth/shiny the surface is. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/6000.1/Documentation/Manual/SL-Properties.html\">Properties block reference in ShaderLab</a>",
-            "block-prop-metallic": "Metallic parameter, used to describe how metallic the parameter is. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/6000.1/Documentation/Manual/SL-Properties.html\">Properties block reference in ShaderLab</a>",
+            "block-prop-metallic": "Metallic parameter, used to describe how metallic the surface is. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/6000.1/Documentation/Manual/SL-Properties.html\">Properties block reference in ShaderLab</a>",
             
             "block-shadername": "The name and path to the shader when selecting it for a material. Probably leave this the same as the filename for your own sanity. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/2020.1/Documentation/Manual/SL-ShadingLanguage.html\">Shading language used in Unity</a>",
             
@@ -67,8 +67,8 @@
             "block-output": "This struct contains what the surf function returns (metallic, albedo, emissive, etc). Full list below.",
             
             "block-zwrite": "Whether the shader should write to depth of not. Generally \"On\" for opaque objects, and \"Off\" for transparent shaders. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/6000.1/Documentation/Manual/SL-ZWrite.html\">ZWrite in ShaderLab</a>",
-            "block-cull": "If back-face culling should be used. <br/><br/><a https://docs.unity3d.com/6000.1/Documentation/Manual/SL-Cull.html\">Cull in ShaderLab</a>",
-            "block-blend": "Blend mode to use This one is a bit more complicated. Examples: <br/>Blend SrcAlpha OneMinusSrcAlpha // Transparency<br/>Blend One One // Additive<br/>Blend DstColor Zero // Multiply<br/><br/><a https://docs.unity3d.com/2018.4/Documentation/Manual/SL-Blend.html\">Blending in ShaderLab</a>",
+            "block-cull": "If back-face culling should be used. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/6000.1/Documentation/Manual/SL-Cull.html\">Cull in ShaderLab</a>",
+            "block-blend": "Blend mode to use This one is a bit more complicated. Examples: <br/>Blend SrcAlpha OneMinusSrcAlpha // Transparency<br/>Blend One One // Additive<br/>Blend DstColor Zero // Multiply<br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/2018.4/Documentation/Manual/SL-Blend.html\">Blending in ShaderLab</a>",
             "block-addshadow": "Makes shadows work correctly when vertexes are animated. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/560/Documentation/Manual/SL-SurfaceShaders.html\">Writing Surface Shaders</a>",
             "block-dithercrossfade": "Makes dither-bleding LODs work correctly. <br/><br/><a target=\"_blank\" href=\"https://docs.unity3d.com/560/Documentation/Manual/SL-SurfaceShaders.html\">Writing Surface Shaders</a>",
             
@@ -102,11 +102,9 @@
                     node.style.color = "white";
                 else if(highlighted == node.tagName.toLowerCase())
                     node.style.color = "lightgrey";
-                    
-                const node2 = document.querySelector('info-area');
-                node2.innerHTML = map[clicked]
-                //node2.hidden = false;
             })
+            if (clicked)
+                document.querySelector('info-area').innerHTML = map[clicked] || "";
         }
         const blockElements = Array.from(document.querySelectorAll("*")).filter(el => el.tagName.toLowerCase().startsWith("block-"));
         blockElements.forEach((node) => {
@@ -151,6 +149,15 @@ code_c .added { display: inline-block; vertical-align: top; min-width: 100%; mar
 .toc-h2 { margin-top: 0.6em; font-weight: bold; }
 .toc-h3 { margin-left: 1.5em; font-size: medium; display: flex; flex-wrap: wrap; gap: 0.2em 1.2em; }
 .toc-h3:empty { display: none; }
+
+/* wikipedia-style: main headings underlined, sub-headings separated by spacing only */
+CustomCenter h2 { border-bottom: 1px solid var(--main-color); padding-bottom: 0.2em; margin-top: 2em; }
+CustomCenter h3 { margin: 2.5em 0 0.4em; }
+h4 { font-size: 0.9em; margin: 1.2em 0 0.3em; }
+br:has(+ code_c) { display: none; }
+mono { font-family: monospace; }
+
+
 </style>
 
 <CustomCenter>
@@ -197,7 +204,7 @@ code_c .added { display: inline-block; vertical-align: top; min-width: 100%; mar
     }</block-props>
     SubShader
     {
-        Tags { "RenderType"="Opaque" }
+        <block-tags>Tags { "RenderType"="Opaque" }</block-tags>
         
         <block-zwrite>ZWrite On</block-zwrite>
         <block-cull>Cull Back</block-cull>
@@ -239,7 +246,7 @@ code_c .added { display: inline-block; vertical-align: top; min-width: 100%; mar
 </code>
 </pre>
 
-<h2>Table of contents</h2>
+<h2 class="no-toc">Table of contents</h2>
 <nav id="toc"></nav>
 
 <h2>Examples!</h2>
@@ -373,7 +380,7 @@ Shader "Example/Vertex Color"
 
         void surf(Input input, inout SurfaceOutputStandard o)
         {
-   @         o.Albedo = input.color * _Brightness;
+   @         o.Albedo = input.color.rgb * _Brightness;
         }
 
         ENDCG
@@ -608,7 +615,7 @@ Shader "Example/WorldNormal"
         {
             UNITY_INITIALIZE_OUTPUT(Input, input);
       @      float3 normalObjectSpace = app.normal.xyz;
-     @       float3 normalWorldSpace = mul(unity_ObjectToWorld, float4(normalObjectSpace, 0)); 
+     @       float3 normalWorldSpace = mul(unity_ObjectToWorld, float4(normalObjectSpace, 0)).xyz; 
      @       input.vertexNormal = normalWorldSpace;
         }
 
@@ -651,7 +658,7 @@ Shader "Example/WorldViewDir"
         {
             UNITY_INITIALIZE_OUTPUT(Input, input);
             // transform vertex position from object space to world space
-      @      float3 worldPos = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1));
+      @      float3 worldPos = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1)).xyz;
             // get view dir
       @      input.worldViewDir = normalize(worldPos - _WorldSpaceCameraPos);
         }
@@ -701,11 +708,11 @@ Shader "Example/Fresnel Effect"
 
             input.texcoord = app.texcoord.xy;
 
-       @     float3 worldPos = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1));
+       @     float3 worldPos = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1)).xyz;
       @      input.worldViewDir = normalize(worldPos - _WorldSpaceCameraPos);
 
       @      float3 normalObjectSpace = app.normal.xyz;
-      @      float3 normalWorldSpace = mul(unity_ObjectToWorld, float4(normalObjectSpace, 0)); 
+      @      float3 normalWorldSpace = mul(unity_ObjectToWorld, float4(normalObjectSpace, 0)).xyz; 
       @      input.vertexNormal = normalWorldSpace;
         }
         
@@ -724,7 +731,7 @@ Shader "Example/Fresnel Effect"
             o.Metallic = metallicGloss.r;
             o.Smoothness = metallicGloss.a;
 
-      @      float fresnel = 1.0 - saturate(dot(normalize(input.worldViewDir), input.vertexNormal));
+      @      float fresnel = 1.0 - saturate(dot(-normalize(input.worldViewDir), normalize(input.vertexNormal)));
       @      o.Emission = _FresnelColor.rgb * pow(fresnel, _FresnelPower);
         }
 
@@ -880,11 +887,11 @@ Shader "Example/Cubemap"
 
             input.texcoord = app.texcoord.xy;
 
-            float3 worldPos = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1));
+            float3 worldPos = mul(unity_ObjectToWorld, float4(app.vertex.xyz, 1)).xyz;
             input.worldViewDir = normalize(worldPos - _WorldSpaceCameraPos);
 
             float3 normalObjectSpace = app.normal.xyz;
-            float3 normalWorldSpace = mul(unity_ObjectToWorld, float4(normalObjectSpace, 0));
+            float3 normalWorldSpace = mul(unity_ObjectToWorld, float4(normalObjectSpace, 0)).xyz;
             input.vertexNormal = normalWorldSpace;
         }
 
@@ -1258,7 +1265,7 @@ Shader "Example/DepthFade"
 
 @        float CalcSceneDepth(float4 screenPosition, float3 worldViewDir)
 @        {
-@            float rawDepth = tex2D(_CameraDepthTexture, screenPosition.xy / screenPosition.w);
+@            float rawDepth = tex2D(_CameraDepthTexture, screenPosition.xy / screenPosition.w).r;
 
 @            #if !defined(UNITY_REVERSED_Z)
 @                rawDepth = rawDepth * 2 - 1;
@@ -1396,7 +1403,6 @@ Shader "LearnSurface/Triplanar"
 
 -->
 
-    </code_c>
     <br />
     <h2>Unity HLSL and Shaderlab Reference</h2>
     <h3>Input Struct</h3>
@@ -1413,8 +1419,6 @@ struct appdata_full
     float4 texcoord1 : TEXCOORD1;
     float4 texcoord2 : TEXCOORD2;
     float4 texcoord3 : TEXCOORD3;
-    float4 texcoord4 : TEXCOORD4;
-    float4 texcoord5 : TEXCOORD5;
 };
     </code_c>
     <br />
@@ -1455,13 +1459,13 @@ normalize(mul(unity_ObjectToWorld, float4(0, 1, 0, 0)))
 normalize(mul(unity_ObjectToWorld, float4(0, 0, 1, 0)))
 
 // Camera right vector
-mul(UNITY_MATRIX_V, float4(1, 0, 0, 0))
+mul(unity_CameraToWorld, float4(1, 0, 0, 0)).xyz
 
 // Camera up vector
-mul(UNITY_MATRIX_V, float4(0, 1, 0, 0))
+mul(unity_CameraToWorld, float4(0, 1, 0, 0)).xyz
 
 // Camera forward vector
-mul(UNITY_MATRIX_V, float4(0, 0, 1, 0))
+mul(unity_CameraToWorld, float4(0, 0, 1, 0)).xyz
 
 // time in seconds since the game started
 _Time.g
@@ -1482,16 +1486,21 @@ mul(unity_ObjectToWorld, float4(my_local_pos, 1))
 mul(unity_WorldToObject, float4(my_world_pos, 1))
 
 // Local To World No Scale, transforms a position from local space to world space, ignoring object scale.
-mul(unity_ObjectToWorld, float4(my_local_pos, 1))
+unity_ObjectToWorld._m03_m13_m23
+    + normalize(unity_ObjectToWorld._m00_m10_m20) * my_local_pos.x
+    + normalize(unity_ObjectToWorld._m01_m11_m21) * my_local_pos.y
+    + normalize(unity_ObjectToWorld._m02_m12_m22) * my_local_pos.z
 
 // World Local No Scale, transforms a position from world space to local space, ignoring object scale.
-mul(unity_WorldToObject, float4(my_world_pos, 1))
+float3(dot(my_world_pos - unity_ObjectToWorld._m03_m13_m23, normalize(unity_ObjectToWorld._m00_m10_m20)),
+       dot(my_world_pos - unity_ObjectToWorld._m03_m13_m23, normalize(unity_ObjectToWorld._m01_m11_m21)),
+       dot(my_world_pos - unity_ObjectToWorld._m03_m13_m23, normalize(unity_ObjectToWorld._m02_m12_m22)))
 
 // Local direction To World direction, transforms a vector from local space to world space.
-mul(unity_ObjectToWorld, float4(my_local_pos, 0))
+mul(unity_ObjectToWorld, float4(my_local_dir, 0))
 
 // World direction Local direction, transforms a vector from world space to local space.
-mul(unity_WorldToObject, float4(my_world_pos, 0))
+mul(unity_WorldToObject, float4(my_world_dir, 0))
 
     </code_c>
     <h2>Unity Shaderlab flags Reference</h2>
@@ -1509,11 +1518,11 @@ Shader "LearnSurface/Example"
     }
     SubShader
     {
-        // Hide objects it it's in front
-        ZWrite On
+    @    // Hide objects it it's in front
+    @    ZWrite On
 
-        // Let other objects, even ones behind, draw on top of us, based on draw queue order.
-        ZWrite Off
+     @   // Let other objects, even ones behind, draw on top of us, based on draw queue order.
+     @   ZWrite Off
         
         CGPROGRAM
         
@@ -1537,14 +1546,14 @@ Shader "LearnSurface/Example"
     }
     SubShader
     {
-        // Always draw the obejct, ignoring if it's behind something or not.
-        ZTest Always
+    @    // Always draw the obejct, ignoring if it's behind something or not.
+    @    ZTest Always
 
-        // Default value, draws the object if it's *closer* than what's alreayd there
-        ZTest Less
+     @   // Default value, draws the object if it's *closer* than what's alreayd there
+    @    ZTest Less
 
-        // Draws the object only if it's *behind* something. (good for stuff like outlines to see things through walls)
-        ZTest GEqual
+     @   // Draws the object only if it's *behind* something. (good for stuff like outlines to see things through walls)
+    @    ZTest GEqual
         
         CGPROGRAM
         
@@ -1568,23 +1577,23 @@ Shader "LearnSurface/Example"
     }
     SubShader
     {
-        // Traditional transparency
-        Blend SrcAlpha OneMinusSrcAlpha
+    @    // Traditional transparency
+    @    Blend SrcAlpha OneMinusSrcAlpha
 
-        // Premultiplied transparency
-        Blend One OneMinusSrcAlpha
+    @    // Premultiplied transparency
+    @    Blend One OneMinusSrcAlpha
 
-        // Additive
-        Blend One One
+    @    // Additive
+    @    Blend One One
 
-        // Soft Additive
-        Blend OneMinusDstColor One
+     @   // Soft Additive
+     @   Blend OneMinusDstColor One
 
-        // Multiplicative
-        Blend DstColor Zero
+    @    // Multiplicative
+    @    Blend DstColor Zero
 
-        // 2x Multiplicative
-        Blend DstColor SrcColor
+    @    // 2x Multiplicative
+    @    Blend DstColor SrcColor
         
         CGPROGRAM
         
@@ -1606,14 +1615,14 @@ Shader "LearnSurface/Example"
     }
     SubShader
     {
-        // Standard backface culling, hide back faces
-        Cull Back
+     @   // Standard backface culling, hide back faces
+     @   Cull Back
 
-        // Draw the object two-sided!
-        Cull Off
+     @   // Draw the object two-sided!
+     @   Cull Off
 
-        // Hide front faces
-        Cull Front
+     @   // Hide front faces
+     @   Cull Front
         
         CGPROGRAM
         
@@ -1633,51 +1642,51 @@ Shader "LearnSurface/Example"
 {
     Properties
     {
-        // float
-        _ExampleFloat ("Float display name", Float) = 0.5
-
-        // float with slider
-        _ExampleName ("Float with range", Range(0.0, 1.0)) = 0.5
-
-        // color
-        _ExampleColor("Example color", Color) = (.25, .5, .5, 1)
-
-        // vector
-        _ExampleVector ("Example vector", Vector) = (.25, .5, .5, 1)
-
-        // integer
-        _ExampleInteger ("Integer display name", Integer) = 1
-
-        // int (float that pretends to be an integer)
-        _ExampleInt ("Int display name", Int) = 1
-
-        // bool (see Material Property Drawer)
-        [Toggle] _ExampleToggle ("Float display name", Float) = 0
+      @  // float
+      @  _ExampleFloat ("Float display name", Float) = 0.5
+      
+      @  // float with slider
+      @  _ExampleSlider ("Float with range", Range(0.0, 1.0)) = 0.5
+      
+      @  // color
+      @  _ExampleColor("Example color", Color) = (.25, .5, .5, 1)
+      
+      @  // vector
+      @  _ExampleVector ("Example vector", Vector) = (.25, .5, .5, 1)
+      
+      @  // integer
+      @  _ExampleInteger ("Integer display name", Integer) = 1
+      
+      @  // int (float that pretends to be an integer)
+      @  _ExampleInt ("Int display name", Int) = 1
+      
+      @  // bool (see Material Property Drawer)
+      @  [Toggle] _ExampleToggle ("Float display name", Float) = 0
     }
     SubShader
     {
         CGPROGRAM
         
-        // float
-        float _ExampleFloat;
-        
-        // float with slider
-        float _ExampleSlider;
-        
-        // color
-        float4 _ExampleColor;
-        
-        // vector
-        float4 _ExampleVector;
-        
-        // integer
-        int _ExampleInteger;
-        
-        // int (float that pretends to be an integer)
-        float _ExampleInt;
-        
-        // bool (see Material Property Drawer)
-        float _ExampleToggle;
+    @    // float
+    @    float _ExampleFloat;
+    
+    @    // float with slider
+    @    float _ExampleSlider;
+    
+    @    // color
+    @    float4 _ExampleColor;
+    
+    @    // vector
+    @    float4 _ExampleVector;
+    
+    @    // integer
+    @    int _ExampleInteger;
+    
+    @    // int (float that pretends to be an integer)
+    @    float _ExampleInt;
+    
+    @    // bool (see Material Property Drawer)
+    @    float _ExampleToggle;
         
         ENDCG
     }
@@ -1693,45 +1702,45 @@ Shader "LearnSurface/Example"
 {
     Properties
     {
-        // texture 2D
-        _ExampleTexture ("Texture2D display name", 2D) = "" {}
-        
-        // texture 2d with default texture. the default textures are: "white", "black", "gray", "red", "bump"
-        _ExampleWidthDefault ("Texture2D display name", 2D) = "red" {}
-
-        // texture 2d array
-        _Example2DArray ("Texture2DArray display name", 2DArray) = "" {}
-        
-        // texture 3d
-        _Example3D ("Texture3D", 3D) = "" {}
-        
-        // cubemap
-        _ExampleCubemap ("Cubemap", Cube) = "" {}
-        
-        // cubemap array
-        _ExampleCubemapArray ("CubemapArray", CubeArray) = "" {}
+    @    // texture 2D
+    @    _ExampleTexture ("Texture2D display name", 2D) = "" {}
+    
+    @    // texture 2d with default texture. the default textures are: "white", "black", "gray", "red", "bump"
+    @    _ExampleWidthDefault ("Texture2D display name", 2D) = "red" {}
+    
+    @    // texture 2d array
+    @    _Example2DArray ("Texture2DArray display name", 2DArray) = "" {}
+    
+    @    // texture 3d
+    @    _Example3D ("Texture3D", 3D) = "" {}
+    
+    @    // cubemap
+    @    _ExampleCubemap ("Cubemap", Cube) = "" {}
+    
+    @    // cubemap array
+    @    _ExampleCubemapArray ("CubemapArray", CubeArray) = "" {}
     }
     SubShader
     {
         CGPROGRAM
         
-        // texture 2D
-        sampler2D _ExampleTexture;
-        
-        // texture 2d with default texture. the default textures are: "white", "black", "gray", "red", "bump"
-        sampler2D _ExampleWidthDefault;
-        
-        // texture 2d array
-        sampler2DArray _Example2DArray;
-        
-        // texture 3d
-        sampler3D _Example3D;
-        
-        // cubemap
-        samplerCUBE _ExampleCubemap;
-        
-        // cubemap array
-        samplerCUBEArray _ExampleCubemapArray;
+    @    // texture 2D
+    @    sampler2D _ExampleTexture;
+    
+    @    // texture 2d with default texture. the default textures are: "white", "black", "gray", "red", "bump"
+    @    sampler2D _ExampleWidthDefault;
+    
+    @    // texture 2d array
+    @    sampler2DArray _Example2DArray;
+    
+    @    // texture 3d
+    @    sampler3D _Example3D;
+    
+    @    // cubemap
+    @    samplerCUBE _ExampleCubemap;
+    
+    @    // cubemap array
+    @    samplerCUBEArray _ExampleCubemapArray;
         
         void vert(inout appdata_full app, out Input input)
         {
@@ -1740,26 +1749,26 @@ Shader "LearnSurface/Example"
 
         void surf(Input input, inout SurfaceOutputStandard o)
         {
-            // sample the texture
-            float4 result = tex2D(_ExampleName, uv); // float2 uv coordinate
-
-            // sample at a specific mip level (u, v, mip)
-            float4 result = tex2Dlod(_ExampleTexture, uv, mip);
-            
-            // sample with a mip offset
-            float4 result = tex2Dbias(_ExampleTexture, uv, bias);
-            
-            // sample with custom screenspace derivatives
-            float4 result = tex2Dgrad(_ExampleTexture, uv, ddx(uv), ddy(uv));
-            
-            // texture 3d
-            float4 result = tex3D(_ExampleName, uvw); // float3 coordinate to sample
-            
-            // sample cubemap
-            float4 result = texCUBE(_ExampleName, dir); // float3 vector direction to sample
-            
-            // sample texture cube array
-            float4 result = texCUBEARRAY(_ExampleName, float4(dir, slice));
+     @       // sample the texture
+     @       float4 result = tex2D(_ExampleTexture, uv); // float2 uv coordinate
+     
+     @       // sample at a specific mip level (u, v, mip)
+     @       float4 result = tex2Dlod(_ExampleTexture, float4(uv, 0, mip));
+     
+     @       // sample with a mip offset
+     @       float4 result = tex2Dbias(_ExampleTexture, float4(uv, 0, bias));
+     
+     @       // sample with custom screenspace derivatives
+     @       float4 result = tex2Dgrad(_ExampleTexture, uv, ddx(uv), ddy(uv));
+     
+     @       // texture 3d
+     @       float4 result = tex3D(_Example3D, uvw); // float3 coordinate to sample
+     
+     @       // sample cubemap
+     @       float4 result = texCUBE(_ExampleCubemap, dir); // float3 vector direction to sample
+     
+     @       // sample texture cube array
+     @       float4 result = texCUBEARRAY(_ExampleCubemapArray, float4(dir, slice));
         }
         ENDCG
     }
@@ -1815,67 +1824,67 @@ Shader "LearnSurface/Example"
 {
     Properties
     {
-        // makes it be gamma corrected??
-        [Gamma]
-        _MyParameterHere ("_MyParameterHere", Range(0, 1)) = 0.0
-
-        // makes the color show as HDR insead of 8-bit 0-255
-        [HDR]
-        _MyParameterHere ("_MyParameterHere", Color) = (1,1,1,1)
-
-        // hide the property from the inspector
-        [HideInInspector]
-        _MyParameterHere ("_MyParameterHere", Range(0, 1)) = 0.0
-
-        // indicates that it's the main color (for scripting)
-        [MainColor]
-        _MyParameterHere ("_MyParameterHere", Color) = (1,1,1,1)
-
-        // removes the scale and offset paramters from the texture
-        [NoScaleOffset]
-        _MainTex ("MainTex", 2D) = "black" {}
-
-        // Indicates that it's a normal map and unity will give you a warning if you put a non-normalmap texture
-        [Normal]
-        _BumpTex ("MainTex", 2D) = "black" {}
-
-        // header! shows up nicely
-        [Header(A group of things!)]
-        _MyParameterHere ("_MyParameterHere", Float) = 0.0
-
-        // adds a pow of 3.0 (or any number) to the value in the UI
-        [PowerSlider(3.0)]
-        _MyParameterHere ("_MyParameterHere", Range(0, 1)) = 0.0
-
-        // makes the float slider snap to int values
-        [IntRange]
-        _MyParameterHere ("_MyParameterHere", Range(0, 10)) = 0.0
-
-        // adds some space between values
-        [Space]
-        _MyParameterHere ("_MyParameterHere", Float) = 0.0
-
-        // adds 50 pixels of space between values
-        [Space(50)]
-        _MyParameterHere ("_MyParameterHere", Float) = 0.0
-
-        // turns bool into a checkbox toggle
-        [Toggle]
-        _MyParameterHere ("_MyParameterHere", Float) = 0.0
-
-        // makes an enum, like a dropdown, with specific with assigned values!
-        // in the shader code, with this, you can do "Blend One _MyBlendValue"
-        // This can be used to make things like blend mode, two-sided, etc configurable per instance!
-        [Enum(One, 1, SrcAlpha, 5)]
-        _MyBlendValue ("_MyBlendValue", Float) = 0
-
-        // same thing
-        [Enum(UnityEngine.Rendering.BlendMode)]
-        _Blend ("Blend mode", Float) = 1
-
-        // same thing, but for blend mode
-        [KeywordEnum(Front, Back, None)]
-        _Cull ("Overlay mode", Float) = 1
+    @    // the value is in gamma (sRGB) space, like colors are, and gets converted if the project uses linear color space
+    @    [Gamma]
+    @    _MyParameterHere ("_MyParameterHere", Range(0, 1)) = 0.0
+    
+    @    // makes the color show as HDR insead of 8-bit 0-255
+    @    [HDR]
+    @    _MyParameterHere ("_MyParameterHere", Color) = (1,1,1,1)
+    
+    @    // hide the property from the inspector
+    @    [HideInInspector]
+    @    _MyParameterHere ("_MyParameterHere", Range(0, 1)) = 0.0
+    
+    @    // indicates that it's the main color (for scripting)
+    @    [MainColor]
+    @    _MyParameterHere ("_MyParameterHere", Color) = (1,1,1,1)
+    
+    @    // removes the scale and offset paramters from the texture
+    @    [NoScaleOffset]
+    @    _MainTex ("MainTex", 2D) = "black" {}
+    
+    @    // Indicates that it's a normal map and unity will give you a warning if you put a non-normalmap texture
+    @    [Normal]
+    @    _BumpTex ("Normal Map", 2D) = "bump" {}
+    
+    @    // header! shows up nicely
+    @    [Header(A group of things!)]
+    @    _MyParameterHere ("_MyParameterHere", Float) = 0.0
+    
+    @    // adds a pow of 3.0 (or any number) to the value in the UI
+    @    [PowerSlider(3.0)]
+    @    _MyParameterHere ("_MyParameterHere", Range(0, 1)) = 0.0
+    
+    @    // makes the float slider snap to int values
+    @    [IntRange]
+    @    _MyParameterHere ("_MyParameterHere", Range(0, 10)) = 0.0
+    
+    @    // adds some space between values
+    @    [Space]
+    @    _MyParameterHere ("_MyParameterHere", Float) = 0.0
+    
+    @    // adds 50 pixels of space between values
+    @    [Space(50)]
+    @    _MyParameterHere ("_MyParameterHere", Float) = 0.0
+    
+    @    // turns bool into a checkbox toggle
+    @    [Toggle]
+    @    _MyParameterHere ("_MyParameterHere", Float) = 0.0
+    
+    @    // makes an enum, like a dropdown, with specific with assigned values!
+    @    // in the shader code, with this, you can do "Blend One [_MyBlendValue]"
+    @    // This can be used to make things like blend mode, two-sided, etc configurable per instance!
+    @    [Enum(One, 1, SrcAlpha, 5)]
+    @    _MyBlendValue ("_MyBlendValue", Float) = 0
+    
+    @    // same thing, but using Unity's built-in list of blend modes
+    @    [Enum(UnityEngine.Rendering.BlendMode)]
+    @    _Blend ("Blend mode", Float) = 1
+    
+    @    // like Enum, but turns on a shader keyword for the chosen option (_CULL_FRONT, _CULL_BACK, _CULL_NONE)
+    @    [KeywordEnum(Front, Back, None)]
+    @    _Cull ("Cull mode", Float) = 1
 
     }
     SubShader
@@ -1895,26 +1904,26 @@ Shader "LearnSurface/Example"
 {
     Properties
     {
-        _Color ("Color", Color) = (1, 1, 1, 1)
-        _MainTex ("Albedo", 2D) = "white" { }
-
-        _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.5
-
-        _Glossiness ("Smoothness", Range(0, 1)) = 0.5
-        _GlossMapScale ("Smoothness Scale", Range(0, 1)) = 1
-
-        [Enum(Metallic Alpha,0,Albedo Alpha,1)]  _SmoothnessTextureChannel ("Smoothness texture channel", Float) = 0
-        [Gamma] _Metallic ("Metallic", Range(0, 1)) = 0
-        _MetallicGlossMap ("Metallic", 2D) = "white" { }
-
-        _BumpScale ("Scale", Float) = 1
-        [Normal] _BumpMap ("Normal Map", 2D) = "bump" { }
-
-        _OcclusionStrength ("Strength", Range(0, 1)) = 1
-        _OcclusionMap ("Occlusion", 2D) = "white" { }
-
-        _EmissionColor ("Color", Color) = (0,0,0,1)
-        _EmissionMap ("Emission", 2D) = "white" { }
+    @    _Color ("Color", Color) = (1, 1, 1, 1)
+    @    _MainTex ("Albedo", 2D) = "white" { }
+    
+    @    _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.5
+    
+    @    _Glossiness ("Smoothness", Range(0, 1)) = 0.5
+    @    _GlossMapScale ("Smoothness Scale", Range(0, 1)) = 1
+    
+    @    [Enum(Metallic Alpha,0,Albedo Alpha,1)]  _SmoothnessTextureChannel ("Smoothness texture channel", Float) = 0
+    @    [Gamma] _Metallic ("Metallic", Range(0, 1)) = 0
+    @    _MetallicGlossMap ("Metallic", 2D) = "white" { }
+    
+    @    _BumpScale ("Scale", Float) = 1
+    @    [Normal] _BumpMap ("Normal Map", 2D) = "bump" { }
+    
+    @    _OcclusionStrength ("Strength", Range(0, 1)) = 1
+    @    _OcclusionMap ("Occlusion", 2D) = "white" { }
+    
+    @    _EmissionColor ("Color", Color) = (0,0,0,1)
+    @    _EmissionMap ("Emission", 2D) = "white" { }
     }
     SubShader
     {
@@ -1931,9 +1940,14 @@ Shader "LearnSurface/Example"
 
 <br />
 <h2>HLSL Standard Library Reference</h2>
-yoinked from the CG Reference Manual<br/>
-<hr/>
+(yoinked from the CG Reference Manual and MSDN)<br/>
 <h3>abs</h3>
+<mono>float abs(float x);</mono><br/>
+<mono>float2 abs(float2 x);</mono><br/>
+<mono>float3 abs(float3 x);</mono><br/>
+<mono>float4 abs(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The absolute value of the <b>x</b> parameter.<br/><br/>
 returns absolute value of scalars and vectors.<br/>
 For vectors, the returned vector contains the absolute value of each element of the input vector.
 <h4>Reference implementation</h4>
@@ -1945,8 +1959,13 @@ float abs(float a)
 }
 </code_c>
 
-<hr/>
 <h3>acos</h3>
+<mono>float acos(float x);</mono><br/>
+<mono>float2 acos(float2 x);</mono><br/>
+<mono>float3 acos(float3 x);</mono><br/>
+<mono>float4 acos(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value. Each component should be a floating-point value within the range of -1 to 1.<br/>
+<b>Return Value</b>: The arccosine of the <b>x</b> parameter.<br/><br/>
 Returns the arccosine of a in the range [0,pi], expecting a to be in the range [-1,+1].<br/>
 For vectors, the returned vector contains the arccosine of each element of the input vector. <br/>
 <h4>Reference implementation</h4>
@@ -1970,8 +1989,13 @@ float acos(float x) {
   return negate * 3.14159265358979 + ret;
 }
 </code_c>
-<hr/>
 <h3>all</h3>
+<mono>bool all(bool x);</mono><br/>
+<mono>bool all(bool2 x);</mono><br/>
+<mono>bool all(bool3 x);</mono><br/>
+<mono>bool all(bool4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: True if all components of the <b>x</b> parameter are non-zero; otherwise, false.<br/><br/>
 returns true if a boolean scalar or all components of a boolean vector are true.<br/>
 Returns true if a boolean scalar or all components of a boolean vector are true.
 <h4>Reference implementation</h4>
@@ -1983,8 +2007,13 @@ bool all(bool4 a)
 }
 </code_c>
 
-<hr/>
 <h3>any</h3>
+<mono>bool any(bool x);</mono><br/>
+<mono>bool any(bool2 x);</mono><br/>
+<mono>bool any(bool3 x);</mono><br/>
+<mono>bool any(bool4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: True if any components of the <b>x</b> parameter are non-zero; otherwise, false.<br/><br/>
 returns true if a boolean scalar or any component of a boolean vector is true.<br/>
 Returns true if a boolean scalar or any component of a boolean vector is true.
 <h4>Reference implementation</h4>
@@ -1996,8 +2025,13 @@ bool any(bool4 a)
 }
 </code_c>
 
-<hr/>
 <h3>asin</h3>
+<mono>float asin(float x);</mono><br/>
+<mono>float2 asin(float2 x);</mono><br/>
+<mono>float3 asin(float3 x);</mono><br/>
+<mono>float4 asin(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The arcsine of the <b>x</b> parameter.<br/><br/>
 returns arcsine of scalars and vectors.<br/>
 Returns the arcsine of a in the range [-pi/2,+pi/2], expecting a to be in the range [-1,+1].<br/>
 For vectors, the returned vector contains the arcsine of each element of the input vector.
@@ -2021,8 +2055,13 @@ float asin(float x) {
 }
 </code_c>
 
-<hr/>
 <h3>atan</h3>
+<mono>float atan(float x);</mono><br/>
+<mono>float2 atan(float2 x);</mono><br/>
+<mono>float3 atan(float3 x);</mono><br/>
+<mono>float4 atan(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The arctangent of the <b>x</b> parameter. This value is within the range of -&#960;/2 to &#960;/2.<br/><br/>
 returns arctangent of scalars and vectors.<br/>
 Returns the arctangent of x in the range of -pi/2 to pi/2 radians.<br/>
 For vectors, the returned vector contains the arctangent of each element of the input vector.
@@ -2035,13 +2074,19 @@ float atan(float x) {
 </code_c>
 atan2 is typically implemented as an approximation.
 
-<hr/>
 <h3>atan2</h3>
+<mono>float atan2(float y, float x);</mono><br/>
+<mono>float2 atan2(float2 y, float2 x);</mono><br/>
+<mono>float3 atan2(float3 y, float3 x);</mono><br/>
+<mono>float4 atan2(float4 y, float4 x);</mono><br/><br/>
+<b>y</b>: The y value.<br/>
+<b>x</b>: The x value.<br/>
+<b>Return Value</b>: The arctangent of (y,x).<br/><br/>
 returns arctangent of scalars and vectors.<br/>
 atan2 calculates the arctangent of y/x. atan2 is well defined for every point other than the origin, even if x equals 0 and y does not equal 0.<br/>
 For vectors, the returned vector contains the arctangent of each element of the input vector.
 <h4>Reference implementation</h4>
-atan2 for a float2 scalar could be implemented as an approximation like this.<br/><br/>
+atan2 for float2 vectors could be implemented as an approximation like this.<br/><br/>
 <code_c>
 float2 atan2(float2 y, float2 x)
 {
@@ -2071,19 +2116,24 @@ float2 atan2(float2 y, float2 x)
 }
 </code_c>
 
-<hr/>
 <h3>countbits</h3>
+<mono>uint countbits(uint value);</mono><br/>
+<mono>uint2 countbits(uint2 value);</mono><br/>
+<mono>uint3 countbits(uint3 value);</mono><br/>
+<mono>uint4 countbits(uint4 value);</mono><br/><br/>
+<b>value</b>: The input value.<br/>
+<b>Return Value</b>: The number of bits.<br/><br/>
 return the number of bits set in a bitfield.<br/>
 Returns the count of set bits (value of 1) in the bitfield x.
 <h4>Reference implementation</h4>
-bitCount for an int bitfield can be implemented like this:<br/><br/>
+countbits for an int bitfield can be implemented like this:<br/><br/>
 <code_c>
-int bitCount(int x)
+int countbits(int x)
 {
   int i;
   int res = 0;
   for(i = 0; i < 32; i++) {
-    mask = 1 << i;
+    int mask = 1 << i;
     if (x & mask)
       res ++;
   }
@@ -2091,8 +2141,13 @@ int bitCount(int x)
 }
 </code_c>
 
-<hr/>
 <h3>ceil</h3>
+<mono>float ceil(float x);</mono><br/>
+<mono>float2 ceil(float2 x);</mono><br/>
+<mono>float3 ceil(float3 x);</mono><br/>
+<mono>float4 ceil(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The smallest integer value (returned as a floating-point type) that is greater than or equal to the <b>x</b> parameter.<br/><br/>
 returns smallest integer not less than a scalar or each vector component.<br/>
 Returns the ceiling or smallest integer not less than a scalar or each vector component.
 <h4>Reference implementation</h4>
@@ -2104,9 +2159,16 @@ float ceil(float v)
 }
 </code_c>
 
-<hr/>
 <h3>clamp</h3>
-returns smallest integer not less than a scalar or each vector component.<br/>
+<mono>float clamp(float x, float min, float max);</mono><br/>
+<mono>float2 clamp(float2 x, float2 min, float2 max);</mono><br/>
+<mono>float3 clamp(float3 x, float3 min, float3 max);</mono><br/>
+<mono>float4 clamp(float4 x, float4 min, float4 max);</mono><br/><br/>
+<b>x</b>: A value to clamp.<br/>
+<b>min</b>: The specified minimum range.<br/>
+<b>max</b>: The specified maximum range.<br/>
+<b>Return Value</b>: The clamped value for the <b>x</b> parameter.<br/><br/>
+returns x clamped to the range [a,b].<br/>
 Returns x clamped to the range [a,b] as follows:<br/>
     1) Returns a if x is less than a; else<br/>
     2) Returns b if x is greater than b; else<br/>
@@ -2121,8 +2183,13 @@ float clamp(float x, float a, float b)
 }
 </code_c>
 
-<hr/>
 <h3>clip</h3>
+<mono>void clip(float x);</mono><br/>
+<mono>void clip(float2 x);</mono><br/>
+<mono>void clip(float3 x);</mono><br/>
+<mono>void clip(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: None.<br/><br/>
 conditionally kill a pixel before output<br/>
 kills the current pixel output if any component of the given vector, or the given scalar, is negative
 <h4>Reference implementation</h4>
@@ -2135,15 +2202,20 @@ void clip(float4 x)
 }
 </code_c>
 
-<hr/>
 <h3>cos</h3>
+<mono>float cos(float x);</mono><br/>
+<mono>float2 cos(float2 x);</mono><br/>
+<mono>float3 cos(float3 x);</mono><br/>
+<mono>float4 cos(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The cosine of the <b>x</b> parameter.<br/><br/>
 returns cosine of scalars and vectors.<br/>
 Returns the cosine of a in radians. The return value is in the range [-1,+1].<br/>
 For vectors, the returned vector contains the cosine of each element of the input vector.
 <h4>Reference implementation</h4>
 cos is best implemented as a native cosine instruction, however cos for a float scalar could be implemented by an approximation like this.<br/><br/>
 <code_c>
-cos(float a)
+float cos(float a)
 {
   /* C simulation gives a max absolute error of less than 1.8e-7 */
   const float4 c0 = float4( 0.0,            0.5,
@@ -2178,8 +2250,13 @@ cos(float a)
 }
 </code_c>
 
-<hr/>
 <h3>cosh</h3>
+<mono>float cosh(float x);</mono><br/>
+<mono>float2 cosh(float2 x);</mono><br/>
+<mono>float3 cosh(float3 x);</mono><br/>
+<mono>float4 cosh(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The hyperbolic cosine of the <b>x</b> parameter.<br/><br/>
 returns hyperbolic cosine of scalars and vectors.<br/>
 Returns the hyperbolic cosine of a.<br/>
 For vectors, the returned vector contains the hyperbolic cosine of each element of the input vector.
@@ -2192,8 +2269,11 @@ float cosh(float x)
 }
 </code_c>
 
-<hr/>
 <h3>cross</h3>
+<mono>float3 cross(float3 x, float3 y);</mono><br/><br/>
+<b>x</b>: The first floating-point, 3D vector.<br/>
+<b>y</b>: The second floating-point, 3D vector.<br/>
+<b>Return Value</b>: The cross product of the <b>x</b> parameter and the <b>y</b> parameter.<br/><br/>
 returns the cross product of two three-component vectors<br/>
 Returns the cross product of three-component vectors a and b. The result is a three-component vector.
 <h4>Reference implementation</h4>
@@ -2205,8 +2285,13 @@ float3 cross(float3 a, float3 b)
 }
 </code_c>
 
-<hr/>
 <h3>ddx</h3>
+<mono>float ddx(float x);</mono><br/>
+<mono>float2 ddx(float2 x);</mono><br/>
+<mono>float3 ddx(float3 x);</mono><br/>
+<mono>float4 ddx(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The partial derivative of the <b>x</b> parameter.<br/><br/>
 returns approximate partial derivative with respect to window-space X<br/>
 Returns approximate partial derivative of a with respect to the window-space (horizontal) x coordinate.<br/>
 For vectors, the returned vector contains the approximate partial derivative of each element of the input vector.<br/>
@@ -2217,20 +2302,30 @@ The partial derivative computation may be less exact (wobbly) when the variable 
 <h4>Reference implementation</h4>
 ddx is not expressible in code but can be implemented on a texture by sampling one pixel to the right (or left) and subtracting it from the current pixel
 
-<hr/>
 <h3>ddy</h3>
+<mono>float ddy(float x);</mono><br/>
+<mono>float2 ddy(float2 x);</mono><br/>
+<mono>float3 ddy(float3 x);</mono><br/>
+<mono>float4 ddy(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The partial derivative of the <b>x</b> parameter.<br/><br/>
 returns approximate partial derivative with respect to window-space Y<br/>
 Returns approximate partial derivative of a with respect to the window-space (vertical) y coordinate.<br/>
 For vectors, the returned vector contains the approximate partial derivative of each element of the input vector.<br/>
 This function is only available in fragment program profiles (but not all of them).<br/>
-The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent horizontal fragment in the quad-fragment.<br/>
+The specific way the partial derivative is computed is implementation-dependent. Typically fragments are rasterized in 2x2 arrangements of fragments (called quad-fragments) and the partial derivatives of a variable is computed by differencing with the adjacent vertical fragment in the quad-fragment.<br/>
 The partial derivative computation may incorrect when ddy is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
 The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
 <h4>Reference implementation</h4>
 ddy is not expressible in code but can be implemented on a texture by sampling one pixel to the right (or left) and subtracting it from the current pixel
 
-<hr/>
 <h3>degrees</h3>
+<mono>float degrees(float x);</mono><br/>
+<mono>float2 degrees(float2 x);</mono><br/>
+<mono>float3 degrees(float3 x);</mono><br/>
+<mono>float4 degrees(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The result of converting the <b>x</b> parameter from radians to degrees.<br/><br/>
 converts values of scalars and vectors from radians to degrees<br/>
 Returns the scalar or vector converted from radians to degrees.<br/>
 For vectors, the returned vector contains each element of the input vector converted from radians to degrees.
@@ -2243,8 +2338,13 @@ float degrees(float a)
 }
 </code_c>
 
-<hr/>
 <h3>determinant</h3>
+<mono>float determinant(float1x1 m);</mono><br/>
+<mono>float determinant(float2x2 m);</mono><br/>
+<mono>float determinant(float3x3 m);</mono><br/>
+<mono>float determinant(float4x4 m);</mono><br/><br/>
+<b>m</b>: The specified value.<br/>
+<b>Return Value</b>: The floating-point, scalar value that represents the determinant of the <b>m</b> parameter.<br/><br/>
 return the scalar determinant of a square matrix<br/>
 Returns the determinant of the square matrix A.
 <h4>Reference implementation</h4>
@@ -2275,8 +2375,14 @@ float determinant(float4x4 A) {
 }
 </code_c>
 
-<hr/>
 <h3>distance</h3>
+<mono>float distance(float x, float y);</mono><br/>
+<mono>float distance(float2 x, float2 y);</mono><br/>
+<mono>float distance(float3 x, float3 y);</mono><br/>
+<mono>float distance(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The first floating-point vector to compare.<br/>
+<b>y</b>: The second floating-point vector to compare.<br/>
+<b>Return Value</b>: A floating-point, scalar value that represents the distance between the <b>x</b> parameter and the <b>y</b> parameter.<br/><br/>
 return the Euclidean distance between two points<br/>
 Returns the Euclidean distance from a first point pt1 to a second point pt2.
 <h4>Reference implementation</h4>
@@ -2284,13 +2390,19 @@ distance for a float3 vector could be implemented like this.<br/><br/>
 <code_c>
 float distance(float3 pt1, float3 pt2)
 {
-  float3 v = vt2 - pt1;
+  float3 v = pt2 - pt1;
   return sqrt(dot(v,v));
 }
 </code_c>
 
-<hr/>
 <h3>dot</h3>
+<mono>float dot(float x, float y);</mono><br/>
+<mono>float dot(float2 x, float2 y);</mono><br/>
+<mono>float dot(float3 x, float3 y);</mono><br/>
+<mono>float dot(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The first vector.<br/>
+<b>y</b>: The second vector.<br/>
+<b>Return Value</b>: The dot product of the <b>x</b> parameter and the <b>y</b> parameter.<br/><br/>
 returns the scalar dot product of two vectors<br/>
 Returns the scalar dot product of two same-typed vectors a and b.
 <h4>Reference implementation</h4>
@@ -2302,8 +2414,29 @@ float dot(float4 a, float4 b)
 }
 </code_c>
 
-<hr/>
+<h3>dst</h3>
+<mono>float4 dst(float4 src0, float4 src1);</mono><br/><br/>
+<b>src0</b>: The first vector.<br/>
+<b>src1</b>: The second vector.<br/>
+<b>Return Value</b>: The computed distance vector.<br/><br/>
+calculates a distance vector<br/>
+An old helper for building light attenuation factors. Given a = (?, d*d, d*d, ?) and b = (?, 1/d, ?, 1/d), it returns (1, d, d*d, 1/d).
+<h4>Reference implementation</h4>
+dst is equivalent to<br/><br/>
+<code_c>
+float4 dst(float4 a, float4 b)
+{
+  return float4(1, a.y * b.y, a.z, b.w);
+}
+</code_c>
+
 <h3>exp</h3>
+<mono>float exp(float x);</mono><br/>
+<mono>float2 exp(float2 x);</mono><br/>
+<mono>float3 exp(float3 x);</mono><br/>
+<mono>float4 exp(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The base-e exponential of the <b>x</b> parameter.<br/><br/>
 returns the base-e exponential of scalars and vectors<br/>
 Returns the base-e exponential a.<br/>
 For vectors, the returned vector contains the base-e exponential of each element of the input vector.
@@ -2321,8 +2454,13 @@ float3 exp(float3 a)
 }
 </code_c>
 
-<hr/>
 <h3>exp2</h3>
+<mono>float exp2(float x);</mono><br/>
+<mono>float2 exp2(float2 x);</mono><br/>
+<mono>float3 exp2(float3 x);</mono><br/>
+<mono>float4 exp2(float4 x);</mono><br/><br/>
+<b>x</b>: The specified floating-point value.<br/>
+<b>Return Value</b>: The base 2 exponential of the <b>x</b> parameter.<br/><br/>
 returns the base-2 exponential of scalars and vectors<br/>
 Returns the base-2 exponential a.<br/>
 For vectors, the returned vector contains the base-2 exponential of each element of the input vector.
@@ -2340,8 +2478,15 @@ float3 exp2(float3 a)
 }
 </code_c>
 
-<hr/>
 <h3>faceforward</h3>
+<mono>float faceforward(float n, float i, float ng);</mono><br/>
+<mono>float2 faceforward(float2 n, float2 i, float2 ng);</mono><br/>
+<mono>float3 faceforward(float3 n, float3 i, float3 ng);</mono><br/>
+<mono>float4 faceforward(float4 n, float4 i, float4 ng);</mono><br/><br/>
+<b>n</b>: The resulting floating-point surface-normal vector.<br/>
+<b>i</b>: A floating-point, incident vector that points from the view position to the shading position.<br/>
+<b>ng</b>: A floating-point surface-normal vector.<br/>
+<b>Return Value</b>: A floating-point, surface normal vector that is facing the view direction.<br/><br/>
 returns a normal as-is if a vertex's eye-space position vector points in the opposite direction of a geometric normal, otherwise return the negated version of the normal<br/>
 Returns a (peturbed) normal as-is if a vertex's eye-space position vector points in the opposite direction of a geometric normal, otherwise return the negated version of the (peturbed) normal<br/>
 Mathematically, if the dot product of I and Ng is negative, N is returned unchanged; otherwise -N is returned.<br/>
@@ -2349,14 +2494,19 @@ This function is inspired by a RenderMan funciton of the same name though the Re
 <h4>Reference implementation</h4>
 faceforward for float3 vectors could be implemented this way:<br/><br/>
 <code_c>
-float3 faceforward( float3 N, float3 I, float Ng )
+float3 faceforward( float3 N, float3 I, float3 Ng )
 {
   return dot(I, Ng) < 0 ? N : -N;
 }
 </code_c>
 
-<hr/>
 <h3>asint</h3>
+<mono>int asint(float x);</mono><br/>
+<mono>int2 asint(float2 x);</mono><br/>
+<mono>int3 asint(float3 x);</mono><br/>
+<mono>int4 asint(float4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: The input interpreted as an integer.<br/><br/>
 returns the 32-bit integer representation of an IEEE 754 floating-point scalar or vector<br/>
 Returns a representation of the specified floating-point scalar value or vector values according to the IEEE 754 floating-point "single format" bit layout.<br/>
 Not-A-Number (NaN) floating-point values are cannonicalized to the integer value 0x7fc00000 regardless of the specific NaN encoding. The sign bit of the NaN is discarded.<br/>
@@ -2381,8 +2531,84 @@ int asint(float  x)
 }
 </code_c>
 
-<hr/>
+<h3>asuint</h3>
+<mono>uint asuint(float x);</mono><br/>
+<mono>uint2 asuint(float2 x);</mono><br/>
+<mono>uint3 asuint(float3 x);</mono><br/>
+<mono>uint4 asuint(float4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: The input interpreted as an unsigned integer.<br/><br/>
+returns the 32-bit unsigned integer representation of a float scalar or vector<br/>
+The bits are reinterpreted as they are, the value is not converted. For vectors, each component is reinterpreted separately.
+<h4>Reference implementation</h4>
+asuint behaves like the following C code:<br/><br/>
+<code_c>
+unsigned int asuint(float x)
+{
+  union {
+    float f;
+    unsigned int u;
+  } v;
+
+  v.f = x;
+  return v.u;
+}
+</code_c>
+
+<h3>firstbithigh</h3>
+<mono>uint firstbithigh(uint value);</mono><br/>
+<mono>uint2 firstbithigh(uint2 value);</mono><br/>
+<mono>uint3 firstbithigh(uint3 value);</mono><br/>
+<mono>uint4 firstbithigh(uint4 value);</mono><br/><br/>
+<b>value</b>: The input value.<br/>
+<b>Return Value</b>: The location of the first set bit.<br/><br/>
+returns the index of the highest set bit<br/>
+Searches from the highest-order bit (31) downward and returns the index of the first bit that is 1, or -1 (0xFFFFFFFF) if no bit is set.<br/>
+For negative signed ints, it searches for the first 0 bit instead.<br/>
+For vectors, each component is searched separately. Needs #pragma target 5.0.
+<h4>Reference implementation</h4>
+firstbithigh for a uint could be implemented like this.<br/><br/>
+<code_c>
+int firstbithigh(uint x)
+{
+  for (int i = 31; i >= 0; i--) {
+    if (x & (1u << i))
+      return i;
+  }
+  return -1;
+}
+</code_c>
+
+<h3>firstbitlow</h3>
+<mono>uint firstbitlow(uint value);</mono><br/>
+<mono>uint2 firstbitlow(uint2 value);</mono><br/>
+<mono>uint3 firstbitlow(uint3 value);</mono><br/>
+<mono>uint4 firstbitlow(uint4 value);</mono><br/><br/>
+<b>value</b>: The input value.<br/>
+<b>Return Value</b>: The location of the first set bit. The location is a zero-based count (or index), starting from the least significant bit (LSB). So you can use <mono>1U &lt;&lt; firstbitlow(value)</mono> to recreate the corresponding bit found. When no bit is set in the input, the return value is 0xFFFFFFFF (all bits set). Endian-ness isn't relevant here; only bit significance in the integer (not in the memory layout).<br/><br/>
+returns the index of the lowest set bit<br/>
+Searches from the lowest-order bit (0) upward and returns the index of the first bit that is 1, or -1 (0xFFFFFFFF) if no bit is set.<br/>
+For vectors, each component is searched separately. Needs #pragma target 5.0.
+<h4>Reference implementation</h4>
+firstbitlow for a uint could be implemented like this.<br/><br/>
+<code_c>
+int firstbitlow(uint x)
+{
+  for (int i = 0; i <= 31; i++) {
+    if (x & (1u << i))
+      return i;
+  }
+  return -1;
+}
+</code_c>
+
 <h3>floor</h3>
+<mono>float floor(float x);</mono><br/>
+<mono>float2 floor(float2 x);</mono><br/>
+<mono>float3 floor(float3 x);</mono><br/>
+<mono>float4 floor(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The largest integer value (returned as a floating-point type) that is less than or equal to the <b>x</b> parameter.<br/><br/>
 returns largest integer not greater than a scalar or each vector component.<br/>
 Returns the floor or largest integer not greater than a scalar or each vector component.
 <h4>Reference implementation</h4>
@@ -2400,8 +2626,14 @@ float3 floor(float3 v)
 }
 </code_c>
 
-<hr/>
 <h3>fmod</h3>
+<mono>float fmod(float x, float y);</mono><br/>
+<mono>float2 fmod(float2 x, float2 y);</mono><br/>
+<mono>float3 fmod(float3 x, float3 y);</mono><br/>
+<mono>float4 fmod(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The floating-point dividend.<br/>
+<b>y</b>: The floating-point divisor.<br/>
+<b>Return Value</b>: The floating-point remainder of the <b>x</b> parameter divided by the <b>y</b> parameter.<br/><br/>
 returns the remainder of x/y with the same sign as x<br/>
 fmod returns the remainder of x divided by y with the same sign as x. If y is zero, the result is implementation-defined because of division by zero.<br/>
 For vectors, the returned vector contains the signed remainder of each element of the input vector.
@@ -2415,8 +2647,13 @@ float2 fmod(float2 a, float2 b)
 }
 </code_c>
 
-<hr/>
 <h3>frac</h3>
+<mono>float frac(float x);</mono><br/>
+<mono>float2 frac(float2 x);</mono><br/>
+<mono>float3 frac(float3 x);</mono><br/>
+<mono>float4 frac(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The fractional part of the <b>x</b> parameter.<br/><br/>
 returns the fractional portion of a scalar or each vector component.<br/>
 Returns the fractional portion of a scalar or each vector component.
 <h4>Reference implementation</h4>
@@ -2428,8 +2665,14 @@ float frac(float v)
 }
 </code_c>
 
-<hr/>
 <h3>frexp</h3>
+<mono>float frexp(float x, out float exp);</mono><br/>
+<mono>float2 frexp(float2 x, out float2 exp);</mono><br/>
+<mono>float3 frexp(float3 x, out float3 exp);</mono><br/>
+<mono>float4 frexp(float4 x, out float4 exp);</mono><br/><br/>
+<b>x</b>: The specified floating-point value. If the <b>x</b> parameter is 0, this function returns 0 for both the mantissa and the exponent.<br/>
+<b>exp</b>: The returned exponent of the <b>x</b> parameter.<br/>
+<b>Return Value</b>: The mantissa of the <b>x</b> parameter.<br/><br/>
 splits scalars and vectors into normalized fraction and a power of 2<br/>
 This function decomposes x into two parts: a mantissa between 0.5 and 1 (returned by the function) and an exponent output as e.<br/>
 If the value x is zero, both parts of the result are zero.<br/>
@@ -2445,15 +2688,20 @@ float3 frexp(float3 x, out float3 e)
   for (i=0; i<3; i++) {
     float eout;
 
-    rv[i] = frexp(a[i], &eout);  // this is the ANSI C standard library frexp()
+    rv[i] = frexp(x[i], &eout);  // this is the ANSI C standard library frexp()
     e[i] = eout;
   }
   return rv;
 }
 </code_c>
 
-<hr/>
 <h3>fwidth</h3>
+<mono>float fwidth(float x);</mono><br/>
+<mono>float2 fwidth(float2 x);</mono><br/>
+<mono>float3 fwidth(float3 x);</mono><br/>
+<mono>float4 fwidth(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The absolute value of the partial derivatives of the <b>x</b> parameter.<br/><br/>
 returns sum of approximate window-space partial derivatives magnitudes<br/>
 Returns sum of the absolute values of each approximate partial derivative of a with respect to both the window-space (horizontal) x and (vertical) I&lt;y) coordinate.<br/>
 For vectors, the returned vector contains the sum of partial derivative magnitudes of each element of the input vector.<br/>
@@ -2463,7 +2711,7 @@ The specific way the partial derivative is computed is implementation-dependent.
 The partial derivative computation may incorrect when fwidth is used in control flow paths where not all the fragments within a quad-fragment have branched the same way.<br/>
 The partial derivative computation may be less exact (wobbly) when the variable is computed based on varying parameters interpolated with centroid interpolation.
 <h4>Reference implementation</h4>
-fmod for float3 vectors could be implemented this way:<br/><br/>
+fwidth for float3 vectors could be implemented this way:<br/><br/>
 <code_c>
 float3 fwidth(float3 a)
 {
@@ -2471,8 +2719,13 @@ float3 fwidth(float3 a)
 }
 </code_c>
 
-<hr/>
 <h3>asfloat</h3>
+<mono>float asfloat(int x);</mono><br/>
+<mono>float2 asfloat(int2 x);</mono><br/>
+<mono>float3 asfloat(int3 x);</mono><br/>
+<mono>float4 asfloat(int4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: The input interpreted as a floating-point number.<br/><br/>
 returns the float value corresponding to a given bit represention.of a scalar int value or vector of int values<br/>
 Returns the IEEE 754 float scalar value or vector values corresponding to a given 32-bit integer bit represention for a scalar int value or vector of int values.<br/>
 This function is based on Java's jave.lang.Float method of the same name. See:<br/>
@@ -2493,29 +2746,13 @@ float asfloat(int x)
 }
 </code_c>
 
-<hr/>
-<h3>inverse</h3>
-return the inverse matrix of a matrix<br/>
-Returns the inverse of the matrix A.
-<h4>Reference implementation</h4>
-inverse for a float2x2 matrix can be implemented like this:<br/><br/>
-<code_c>
-float2x2 inverse(float2x2 A)
-{
-  float2x2 C;
-
-  float det = determinant(A);
-  C[0] = A._m11;
-  C[1] = -A._m01;
-  C[2] = -A._m10;
-  C[3] = A._m00;
-
-  return C / det;
-}
-</code_c>
-
-<hr/>
 <h3>isfinite</h3>
+<mono>bool isfinite(float x);</mono><br/>
+<mono>bool2 isfinite(float2 x);</mono><br/>
+<mono>bool3 isfinite(float3 x);</mono><br/>
+<mono>bool4 isfinite(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: Returns a value of the same size as the input, with a value set to True if the <b>x</b> parameter is finite; otherwise False.<br/><br/>
 test whether or not a scalar or each vector component is a finite value<br/>
 Returns whether or not a scalar or each vector component is a finite value. Infinity and not-a-number (NaN) values are not finite.
 <h4>Reference implementation</h4>
@@ -2528,8 +2765,32 @@ bool3 isfinite(float3 s)
 }
 </code_c>
 
-<hr/>
+<h3>isinf</h3>
+<mono>bool isinf(float x);</mono><br/>
+<mono>bool2 isinf(float2 x);</mono><br/>
+<mono>bool3 isinf(float3 x);</mono><br/>
+<mono>bool4 isinf(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: Returns a value of the same size as the input, with a value set to True if the <b>x</b> parameter is +INF or -INF. Otherwise, False.<br/><br/>
+test whether or not a scalar or each vector component is infinite<br/>
+Returns true for positive or negative infinity. Finite values and not-a-number (NaN) values are not infinite.
+<h4>Reference implementation</h4>
+isinf for float3 vectors could be implemented like this.<br/><br/>
+<code_c>
+bool3 isinf(float3 s)
+{
+  // By IEEE 754 rule, 2*Inf equals Inf, and only zero and infinity are equal to themselves doubled
+  return (2*s == s) && (s != 0);
+}
+</code_c>
+
 <h3>isnan</h3>
+<mono>bool isnan(float x);</mono><br/>
+<mono>bool2 isnan(float2 x);</mono><br/>
+<mono>bool3 isnan(float3 x);</mono><br/>
+<mono>bool4 isnan(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: Returns a value of the same size as the input, with a value set to True if the <b>x</b> parameter is NAN or QNAN. Otherwise, False.<br/><br/>
 test whether or not a scalar or each vector component is not-a-number<br/>
 Returns whether or not a scalar or each vector component is not-a-number (NaN) Finite and infinite values are not NaN.
 <h4>Reference implementation</h4>
@@ -2542,8 +2803,14 @@ bool3 isnan(float3 s)
 }
 </code_c>
 
-<hr/>
 <h3>ldexp</h3>
+<mono>float ldexp(float x, float exp);</mono><br/>
+<mono>float2 ldexp(float2 x, float2 exp);</mono><br/>
+<mono>float3 ldexp(float3 x, float3 exp);</mono><br/>
+<mono>float4 ldexp(float4 x, float4 exp);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>exp</b>: The specified exponent.<br/>
+<b>Return Value</b>: The result of multiplying the <b>x</b> parameter by two, raised to the power of the <b>exp</b> parameter.<br/><br/>
 returns x times 2 rained to n<br/>
 ldexp returns x times 2 raised to the power n.
 <h4>Reference implementation</h4>
@@ -2555,8 +2822,13 @@ float2 ldexp(float2 x, float2 n)
 }
 </code_c>
 
-<hr/>
 <h3>length</h3>
+<mono>float length(float x);</mono><br/>
+<mono>float length(float2 x);</mono><br/>
+<mono>float length(float3 x);</mono><br/>
+<mono>float length(float4 x);</mono><br/><br/>
+<b>x</b>: The specified floating-point vector.<br/>
+<b>Return Value</b>: A floating-point scalar that represents the length of the <b>x</b> parameter.<br/><br/>
 return scalar Euclidean length of a vector<br/>
 Returns the Euclidean length of a vector.
 <h4>Reference implementation</h4>
@@ -2568,8 +2840,15 @@ float length(float3 v)
 }
 </code_c>
 
-<hr/>
 <h3>lerp</h3>
+<mono>float lerp(float x, float y, float s);</mono><br/>
+<mono>float2 lerp(float2 x, float2 y, float2 s);</mono><br/>
+<mono>float3 lerp(float3 x, float3 y, float3 s);</mono><br/>
+<mono>float4 lerp(float4 x, float4 y, float4 s);</mono><br/><br/>
+<b>x</b>: The first-floating point value.<br/>
+<b>y</b>: The second-floating point value.<br/>
+<b>s</b>: A value that linearly interpolates between the <b>x</b> parameter and the <b>y</b> parameter.<br/>
+<b>Return Value</b>: The result of the linear interpolation.<br/><br/>
 returns linear interpolation of two scalars or vectors based on a weight<br/>
 Returns the linear interpolation of a and b based on weight w.<br/>
 a and b are either both scalars or both vectors of the same length. The weight w may be a scalar or a vector of the same length as a and b. w can be any value (so is not restricted to be between zero and one); if w has values outside the [0,1] range, it actually extrapolates.<br/>
@@ -2583,8 +2862,33 @@ float3 lerp(float3 a, float3 b, float w)
 }
 </code_c>
 
-<hr/>
+<h3>lit</h3>
+<mono>float4 lit(float n_dot_l, float n_dot_h, float m);</mono><br/><br/>
+<b>n_dot_l</b>: The dot product of the normalized surface normal and the light vector.<br/>
+<b>n_dot_h</b>: The dot product of the half-angle vector and the surface normal.<br/>
+<b>m</b>: A specular exponent.<br/>
+<b>Return Value</b>: The lighting coefficient vector.<br/><br/>
+returns a vector of ambient, diffuse and specular lighting coefficients<br/>
+An old helper for Blinn-Phong lighting. Takes the dot product of the normal and the light direction, the dot product of the normal and the half vector, and a specular exponent.<br/>
+Returns float4(ambient, diffuse, specular, 1), where ambient is always 1.
+<h4>Reference implementation</h4>
+lit is equivalent to<br/><br/>
+<code_c>
+float4 lit(float n_dot_l, float n_dot_h, float m)
+{
+  float diffuse = max(n_dot_l, 0);
+  float specular = (n_dot_l < 0 || n_dot_h < 0) ? 0 : pow(n_dot_h, m);
+  return float4(1, diffuse, specular, 1);
+}
+</code_c>
+
 <h3>log</h3>
+<mono>float log(float x);</mono><br/>
+<mono>float2 log(float2 x);</mono><br/>
+<mono>float3 log(float3 x);</mono><br/>
+<mono>float4 log(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The base-e logarithm of the <b>x</b> parameter. If the <b>x</b> parameter is negative, this function returns indefinite. If the <b>x</b> parameter is 0, this function returns -INF.<br/><br/>
 returns the natural logarithm of scalars and vectors<br/>
 Returns the natural logarithm a.<br/>
 For vectors, the returned vector contains the natural logarithm of each element of the input vector.
@@ -2603,8 +2907,13 @@ float3 log(float3 a)
 </code_c>
 log is typically implemented with a native base-2 logarithm instruction.
 
-<hr/>
 <h3>log10</h3>
+<mono>float log10(float x);</mono><br/>
+<mono>float2 log10(float2 x);</mono><br/>
+<mono>float3 log10(float3 x);</mono><br/>
+<mono>float4 log10(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The base-10 logarithm of the <b>x</b> parameter. If the <b>x</b> parameter is negative, this function returns indefinite. If the <b>x</b> is 0, this function returns -INF.<br/><br/>
 returns the base-10 logarithm of scalars and vectors<br/>
 Returns the base-10 logarithm a.<br/>
 For vectors, the returned vector contains the base-10 logarithm of each element of the input vector.
@@ -2623,8 +2932,13 @@ float3 log10(float3 a)
 </code_c>
 log10 is typically implemented with a native base-10 logarithm instruction.
 
-<hr/>
 <h3>log2</h3>
+<mono>float log2(float x);</mono><br/>
+<mono>float2 log2(float2 x);</mono><br/>
+<mono>float3 log2(float3 x);</mono><br/>
+<mono>float4 log2(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The base-2 logarithm of the <b>x</b> parameter. If the <b>x</b> parameter is negative, this function returns indefinite. If the <b>x</b> parameter is 0, this function returns +INF.<br/><br/>
 returns the base-2 logarithm of scalars and vectors<br/>
 Returns the base-2 logarithm a.<br/>
 For vectors, the returned vector contains the base-2 logarithm of each element of the input vector.
@@ -2642,10 +2956,16 @@ float3 log2(float3 a)
 }
 </code_c>
 
-<hr/>
 <h3>max</h3>
+<mono>float max(float x, float y);</mono><br/>
+<mono>float2 max(float2 x, float2 y);</mono><br/>
+<mono>float3 max(float3 x, float3 y);</mono><br/>
+<mono>float4 max(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The x input value.<br/>
+<b>y</b>: The y input value.<br/>
+<b>Return Value</b>: The <b>x</b> or <b>y</b> parameter, whichever is the largest value.<br/><br/>
 returns the maximum of two scalars or each respective component of two vectors<br/>
-Returns the maximum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b. The result is a three-component vector.
+Returns the maximum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b.
 <h4>Reference implementation</h4>
 max for float3 vectors could be implemented this way:<br/><br/>
 <code_c>
@@ -2657,10 +2977,16 @@ float3 max(float3 a, float3 b)
 }
 </code_c>
 
-<hr/>
 <h3>min</h3>
+<mono>float min(float x, float y);</mono><br/>
+<mono>float2 min(float2 x, float2 y);</mono><br/>
+<mono>float3 min(float3 x, float3 y);</mono><br/>
+<mono>float4 min(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The x input value.<br/>
+<b>y</b>: The y input value.<br/>
+<b>Return Value</b>: The <b>x</b> or <b>y</b> parameter, whichever is the smallest value.<br/><br/>
 returns the minimum of two scalars or each respective component of two vectors<br/>
-Returns the minimum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b. The result is a three-component vector.
+Returns the minimum of two same-typed scalars a and b or the respective components of two same-typed vectors a and b.
 <h4>Reference implementation</h4>
 min for float3 vectors could be implemented this way:<br/><br/>
 <code_c>
@@ -2672,13 +2998,36 @@ float3 min(float3 a, float3 b)
 }
 </code_c>
 
-<hr/>
 <h3>modf</h3>
+<mono>float modf(float x, out float ip);</mono><br/>
+<mono>float2 modf(float2 x, out float2 ip);</mono><br/>
+<mono>float3 modf(float3 x, out float3 ip);</mono><br/>
+<mono>float4 modf(float4 x, out float4 ip);</mono><br/><br/>
+<b>x</b>: The x input value.<br/>
+<b>ip</b>: The integer portion of <b>x</b>.<br/>
+<b>Return Value</b>: The signed-fractional portion of x.<br/><br/>
 decompose a float into integer and fractional parts<br/>
 modf returns the integer and fractional parts of x.
+<h4>Reference implementation</h4>
+modf for a float scalar could be implemented like this.<br/><br/>
+<code_c>
+float modf(float x, out float ip)
+{
+  ip = trunc(x);
+  return x - ip;
+}
+</code_c>
 
-<hr/>
 <h3>mul</h3>
+<mono>float4 mul(float4x4 x, float4 y);</mono><br/>
+<mono>float4 mul(float4 x, float4x4 y);</mono><br/>
+<mono>float4x4 mul(float4x4 x, float4x4 y);</mono><br/>
+<mono>float3 mul(float3x3 x, float3 y);</mono><br/>
+<mono>float3 mul(float3 x, float3x3 y);</mono><br/>
+<mono>float3x3 mul(float3x3 x, float3x3 y);</mono><br/><br/>
+<b>x</b>: The x input value. If x is a vector, it treated as a row vector.<br/>
+<b>y</b>: The y input value. If y is a vector, it treated as a column vector.<br/>
+<b>Return Value</b>: The result of x times y. The result has the dimension x-rows x y-columns.<br/><br/>
 multiply a matrix by a column vector, row vector by a matrix, or matrix by a matrix<br/>
 Returns the vector result of multiplying a matrix M by a column vector v; a row vector v by a matrix M; or a matrix A by a second matrix B.<br/>
 The following are algebrically equal (if not necessarily numerically equal):<br/>
@@ -2700,8 +3049,12 @@ float4 mul(float4x3 M, float3 v)
 }
 </code_c>
 
-<hr/>
 <h3>normalize</h3>
+<mono>float2 normalize(float2 x);</mono><br/>
+<mono>float3 normalize(float3 x);</mono><br/>
+<mono>float4 normalize(float4 x);</mono><br/><br/>
+<b>x</b>: The specified floating-point vector.<br/>
+<b>Return Value</b>: The normalized <b>x</b> parameter. If the length of the <b>x</b> parameter is 0, the result is indefinite.<br/><br/>
 normalizes a vector<br/>
 Returns the normalized version of a vector, meaning a vector in the same direction as the original vector but with a Euclidean length of one.
 <h4>Reference implementation</h4>
@@ -2713,8 +3066,14 @@ float3 normalize(float3 v)
 }
 </code_c>
 
-<hr/>
 <h3>pow</h3>
+<mono>float pow(float x, float y);</mono><br/>
+<mono>float2 pow(float2 x, float2 y);</mono><br/>
+<mono>float3 pow(float3 x, float3 y);</mono><br/>
+<mono>float4 pow(float4 x, float4 y);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>y</b>: The specified power.<br/>
+<b>Return Value</b>: The <b>x</b> parameter raised to the power of the <b>y</b> parameter.<br/><br/>
 returns x to the y-th power of scalars and vectors<br/>
 Returns x to the power y.<br/>
 For vectors, the returned vector contains the power of each element of the base vector raised to the respective element of the exponent vector.
@@ -2726,14 +3085,19 @@ float3 pow(float3 x, float3 y)
   float3 rv;
 
   for (int i=0; i<3; i++) {
-    rv[i] = exp(x[i] * log(y[i]));
+    rv[i] = exp(y[i] * log(x[i]));
   }
   return rv;
 }
 </code_c>
 
-<hr/>
 <h3>radians</h3>
+<mono>float radians(float x);</mono><br/>
+<mono>float2 radians(float2 x);</mono><br/>
+<mono>float3 radians(float3 x);</mono><br/>
+<mono>float4 radians(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The <b>x</b> parameter converted from degrees to radians.<br/><br/>
 converts values of scalars and vectors from degrees to radians<br/>
 Returns the scalar or vector converted from degrees to radians.<br/>
 For vectors, the returned vector contains each element of the input vector converted from degrees to radians.
@@ -2746,8 +3110,13 @@ float radians(float a)
 }
 </code_c>
 
-<hr/>
 <h3>reflect</h3>
+<mono>float2 reflect(float2 i, float2 n);</mono><br/>
+<mono>float3 reflect(float3 i, float3 n);</mono><br/>
+<mono>float4 reflect(float4 i, float4 n);</mono><br/><br/>
+<b>i</b>: A floating-point, incident vector.<br/>
+<b>n</b>: A floating-point, normal vector.<br/>
+<b>Return Value</b>: A floating-point, reflection vector.<br/><br/>
 returns the reflectiton vector given an incidence vector and a normal vector.<br/>
 Returns the reflectiton vector given an incidence vector i and a normal vector n. The resulting vector is the identical number of components as the two input vectors.<br/>
 The normal vector n should be normalized. If n is normalized, the output vector will have the same length as the input incidence vector i.
@@ -2760,13 +3129,19 @@ float3 reflect( float3 i, float3 n )
 }
 </code_c>
 
-<hr/>
 <h3>refract</h3>
+<mono>float2 refract(float2 i, float2 n, float &#951;);</mono><br/>
+<mono>float3 refract(float3 i, float3 n, float &#951;);</mono><br/>
+<mono>float4 refract(float4 i, float4 n, float &#951;);</mono><br/><br/>
+<b>i</b>: A floating-point, ray direction vector.<br/>
+<b>n</b>: A floating-point, surface normal vector.<br/>
+<b>&#951;</b>: A floating-point, refraction index scalar.<br/>
+<b>Return Value</b>: A floating-point, refraction vector. If the angle between the entering ray i and the surface normal n is too great for a given refraction index &#951;, the return value is (0,0,0).<br/><br/>
 computes a refraction vector.<br/>
 Returns a refraction vector given an incidence vector, a normal vector for a surface, and a ratio of indices of refraction at the surface's interface.<br/>
 The incidence vector i and normal vector n should be normalized.
 <h4>Reference implementation</h4>
-reflect for float3 vectors could be implemented this way:<br/><br/>
+refract for float3 vectors could be implemented this way:<br/><br/>
 <code_c>
 float3 refract( float3 i, float3 n, float eta )
 {
@@ -2777,8 +3152,13 @@ float3 refract( float3 i, float3 n, float eta )
 }
 </code_c>
 
-<hr/>
 <h3>round</h3>
+<mono>float round(float x);</mono><br/>
+<mono>float2 round(float2 x);</mono><br/>
+<mono>float3 round(float3 x);</mono><br/>
+<mono>float4 round(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The <b>x</b> parameter, rounded to the nearest integer within a floating-point type.<br/><br/>
 returns the rounded value of scalars or vectors<br/>
 Returns the rounded value of a scalar or vector.<br/>
 For vectors, the returned vector contains the rounded value of each element of the input vector.<br/>
@@ -2804,16 +3184,21 @@ float round(float a)
 // round-to-nearest up profiles
 float round(float a)
 {
-  return floor(x + 0.5);
+  return floor(a + 0.5);
 }
 </code_c>
 
-<hr/>
 <h3>rsqrt</h3>
+<mono>float rsqrt(float x);</mono><br/>
+<mono>float2 rsqrt(float2 x);</mono><br/>
+<mono>float3 rsqrt(float3 x);</mono><br/>
+<mono>float4 rsqrt(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The reciprocal of the square root of the <b>x</b> parameter.<br/><br/>
 returns reciprocal square root of scalars and vectors.<br/>
 Returns an approximation to the reciprocal square root of a.<br/>
 For vectors, the returned vector contains the reciprocal square root of each element of the input vector.<br/>
-The reciprocal square root of zero is ideally infinity. The square root of negative values ideally returns NaN (Not a Number).
+The reciprocal square root of zero is ideally infinity. The reciprocal square root of negative values ideally returns NaN (Not a Number).
 <h4>Reference implementation</h4>
 rsqrt is best implemented as a native reciprocal square root instruction, however rsqrt may be implemented via a pow function:<br/><br/>
 <code_c>
@@ -2823,9 +3208,14 @@ float3 rsqrt(float3 a)
 }
 </code_c>
 
-<hr/>
 <h3>saturate</h3>
-returns smallest integer not less than a scalar or each vector component.<br/>
+<mono>float saturate(float x);</mono><br/>
+<mono>float2 saturate(float2 x);</mono><br/>
+<mono>float3 saturate(float3 x);</mono><br/>
+<mono>float4 saturate(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value.<br/>
+<b>Return Value</b>: The <b>x</b> parameter, clamped within the range of 0 to 1.<br/><br/>
+returns x saturated to the range [0,1].<br/>
 Returns x saturated to the range [0,1] as follows:<br/>
     1) Returns 0 if x is less than 0; else<br/>
     2) Returns 1 if x is greater than 1; else<br/>
@@ -2840,8 +3230,13 @@ float saturate(float x)
 }
 </code_c>
 
-<hr/>
 <h3>sign</h3>
+<mono>int sign(float x);</mono><br/>
+<mono>int2 sign(float2 x);</mono><br/>
+<mono>int3 sign(float3 x);</mono><br/>
+<mono>int4 sign(float4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: Returns -1 if <b>x</b> is less than zero; 0 if <b>x</b> equals zero; and 1 if <b>x</b> is greater than zero.<br/><br/>
 returns sign of scalar or each vector component.<br/>
 Returns positive one, zero, or negative one for each of the components of x based on the component's sign.<br/>
     1) Returns -1 component if the respective component of x is negative.<br/>
@@ -2851,15 +3246,20 @@ Returns positive one, zero, or negative one for each of the components of x base
 <h4>Reference implementation</h4>
 sign for float3 could be implemented like this.<br/><br/>
 <code_c>
-float3 sign(float x)
+float3 sign(float3 a)
 {
   float3 val = a > 0;
   return val - (a < 0);
 }
 </code_c>
 
-<hr/>
 <h3>sin</h3>
+<mono>float sin(float x);</mono><br/>
+<mono>float2 sin(float2 x);</mono><br/>
+<mono>float3 sin(float3 x);</mono><br/>
+<mono>float4 sin(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The sine of the <b>x</b> parameter.<br/><br/>
 returns sine of scalars and vectors.<br/>
 Returns the sine of a in radians. The return value is in the range [-1,+1].<br/>
 For vectors, the returned vector contains the sine of each element of the input vector.
@@ -2901,15 +3301,22 @@ float sin(float a)
 }
 </code_c>
 
-<hr/>
 <h3>sincos</h3>
-returns sine of scalars and vectors.<br/>
+<mono>void sincos(float x, out float s, out float c);</mono><br/>
+<mono>void sincos(float2 x, out float2 s, out float2 c);</mono><br/>
+<mono>void sincos(float3 x, out float3 s, out float3 c);</mono><br/>
+<mono>void sincos(float4 x, out float4 s, out float4 c);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>s</b>: Returns the sine of x.<br/>
+<b>c</b>: Returns the cosine of x.<br/>
+<b>Return Value</b>: None.<br/><br/>
+returns sine and cosine of scalars and vectors.<br/>
 Outputs to s the sine of a in radians, and outputs to c the cosine of a in radians. The output values are in the range [-1,+1].<br/>
 For vectors, the output vectors contains the sine or cosine respectively of each element of the input vector.
 <h4>Reference implementation</h4>
-sin is best implemented as a native sine instruction, however sin for a float scalar could be implemented by an approximation like this.<br/><br/>
+sincos for float3 vectors could be implemented like this.<br/><br/>
 <code_c>
-void sincos(float3 a, out float3 s, float3 out c)
+void sincos(float3 a, out float3 s, out float3 c)
 {
   int i;
 
@@ -2920,8 +3327,13 @@ void sincos(float3 a, out float3 s, float3 out c)
 }
 </code_c>
 
-<hr/>
 <h3>sinh</h3>
+<mono>float sinh(float x);</mono><br/>
+<mono>float2 sinh(float2 x);</mono><br/>
+<mono>float3 sinh(float3 x);</mono><br/>
+<mono>float4 sinh(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The hyperbolic sine of the <b>x</b> parameter.<br/><br/>
 returns hyperbolic sine of scalars and vectors.<br/>
 Returns the hyperbolic sine of a.<br/>
 For vectors, the returned vector contains the hyperbolic sine of each element of the input vector.
@@ -2934,8 +3346,15 @@ float sinh(float x)
 }
 </code_c>
 
-<hr/>
 <h3>smoothstep</h3>
+<mono>float smoothstep(float min, float max, float x);</mono><br/>
+<mono>float2 smoothstep(float2 min, float2 max, float2 x);</mono><br/>
+<mono>float3 smoothstep(float3 min, float3 max, float3 x);</mono><br/>
+<mono>float4 smoothstep(float4 min, float4 max, float4 x);</mono><br/><br/>
+<b>min</b>: The minimum range of the <b>x</b> parameter.<br/>
+<b>max</b>: The maximum range of the <b>x</b> parameter.<br/>
+<b>x</b>: The specified value to be interpolated.<br/>
+<b>Return Value</b>: Returns 0 if <b>x</b> is less than <b>min</b>; 1 if <b>x</b> is greater than <b>max</b>; otherwise, a value between 0 and 1 if <b>x</b> is in the range [<b>min</b>, <b>max</b>].<br/><br/>
 interpolate smoothly between two input values based on a third<br/>
 Interpolates smoothly from 0 to 1 based on x compared to a and b.<br/>
     1) Returns 0 if x < a < b or x > a > b<br/>
@@ -2953,8 +3372,13 @@ float smoothstep(float a, float b, float x)
 }
 </code_c>
 
-<hr/>
 <h3>sqrt</h3>
+<mono>float sqrt(float x);</mono><br/>
+<mono>float2 sqrt(float2 x);</mono><br/>
+<mono>float3 sqrt(float3 x);</mono><br/>
+<mono>float4 sqrt(float4 x);</mono><br/><br/>
+<b>x</b>: The specified floating-point value.<br/>
+<b>Return Value</b>: The square root of the <b>x</b> parameter, per component.<br/><br/>
 returns square root of scalars and vectors.<br/>
 Returns the square root of a.<br/>
 For vectors, the returned vector contains the square root of each element of the input vector.<br/>
@@ -2970,8 +3394,14 @@ float3 sqrt(float3 a)
 }
 </code_c>
 
-<hr/>
 <h3>step</h3>
+<mono>float step(float y, float x);</mono><br/>
+<mono>float2 step(float2 y, float2 x);</mono><br/>
+<mono>float3 step(float3 y, float3 x);</mono><br/>
+<mono>float4 step(float4 y, float4 x);</mono><br/><br/>
+<b>y</b>: The first floating-point value to compare.<br/>
+<b>x</b>: The second floating-point value to compare.<br/>
+<b>Return Value</b>: 1 if the <b>x</b> parameter is greater than or equal to the <b>y</b> parameter; otherwise, 0.<br/><br/>
 implement a step function returning either zero or one<br/>
 Implements a step function returning one for each component of x that is greater than or equal to the corresponding component in the reference vector a, and zero otherwise.
 <h4>Reference implementation</h4>
@@ -2983,8 +3413,13 @@ float3 step(float3 a, float3 x)
 }
 </code_c>
 
-<hr/>
 <h3>tan</h3>
+<mono>float tan(float x);</mono><br/>
+<mono>float2 tan(float2 x);</mono><br/>
+<mono>float3 tan(float3 x);</mono><br/>
+<mono>float4 tan(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The tangent of the <b>x</b> parameter.<br/><br/>
 returns tangent of scalars and vectors.<br/>
 Returns the tangent of a in radians.<br/>
 For vectors, the returned vector contains the tangent of each element of the input vector.
@@ -2998,8 +3433,13 @@ float tan(float a) {
 }
 </code_c>
 
-<hr/>
 <h3>tanh</h3>
+<mono>float tanh(float x);</mono><br/>
+<mono>float2 tanh(float2 x);</mono><br/>
+<mono>float3 tanh(float3 x);</mono><br/>
+<mono>float4 tanh(float4 x);</mono><br/><br/>
+<b>x</b>: The specified value, in radians.<br/>
+<b>Return Value</b>: The hyperbolic tangent of the <b>x</b> parameter.<br/><br/>
 returns hyperbolic tangent of scalars and vectors.<br/>
 Returns the hyperbolic tangent of a.<br/>
 For vectors, the returned vector contains the hyperbolic tangent of each element of the input vector.
@@ -3013,12 +3453,182 @@ float tanh(float x)
 }
 </code_c>
 
-<hr/>
+<h3>tex2D</h3>
+<mono>float4 tex2D(sampler2D s, float2 t);</mono><br/>
+<mono>float4 tex2D(sampler2D s, float2 t, float2 ddx, float2 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture<br/>
+The mip level is picked automatically from how fast the uv changes between neighbouring pixels.<br/>
+Because of that it only works in the surf function, not in the vert function. Use tex2Dlod there instead.
+<h4>Reference implementation</h4>
+tex2D is equivalent to sampling with the screen-space derivatives of the uv:<br/><br/>
+<code_c>
+float4 tex2D(sampler2D s, float2 uv)
+{
+  return tex2Dgrad(s, uv, ddx(uv), ddy(uv));
+}
+</code_c>
+
+<h3>tex2Dbias</h3>
+<mono>float4 tex2Dbias(sampler2D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture with a mip level bias<br/>
+Takes a float4, where xy is the uv and w is added to the automatically picked mip level. Positive values make the result blurrier.<br/>
+Only works in the surf function.
+<h4>Reference implementation</h4>
+Example usage:<br/><br/>
+<code_c>
+float4 result = tex2Dbias(_MainTex, float4(uv, 0, bias));
+</code_c>
+
+<h3>tex2Dgrad</h3>
+<mono>float4 tex2Dgrad(sampler2D s, float2 t, float2 ddx, float2 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinates.<br/>
+<b>ddx</b>: Rate of change of the surface geometry in the x direction.<br/>
+<b>ddy</b>: Rate of change of the surface geometry in the y direction.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture using explicit derivatives<br/>
+Instead of measuring how fast the uv changes, the derivatives are passed in, and the mip level is picked from them.<br/>
+Useful when the uv jumps, for example with frac() or triplanar mapping, which would otherwise cause seams.
+<h4>Reference implementation</h4>
+Example usage:<br/><br/>
+<code_c>
+float4 result = tex2Dgrad(_MainTex, uv, ddx(uv), ddy(uv));
+</code_c>
+
+<h3>tex2Dlod</h3>
+<mono>float4 tex2Dlod(sampler2D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture at a specific mip level<br/>
+Takes a float4, where xy is the uv and w is the mip level. 0 is the full resolution texture.<br/>
+Works in both the vert function and the surf function.
+<h4>Reference implementation</h4>
+Example usage:<br/><br/>
+<code_c>
+float4 result = tex2Dlod(_MainTex, float4(uv, 0, mip));
+</code_c>
+
+<h3>tex2Dproj</h3>
+<mono>float4 tex2Dproj(sampler2D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 2D texture with a projective divide<br/>
+Takes a float4 and divides xy by w before sampling. Handy for screen-space coordinates like the ones from ComputeScreenPos.
+<h4>Reference implementation</h4>
+tex2Dproj is equivalent to<br/><br/>
+<code_c>
+float4 tex2Dproj(sampler2D s, float4 t)
+{
+  return tex2D(s, t.xy / t.w);
+}
+</code_c>
+
+<h3>tex3D</h3>
+<mono>float4 tex3D(sampler3D s, float3 t);</mono><br/>
+<mono>float4 tex3D(sampler3D s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture<br/>
+Takes a float3 coordinate. The mip level is picked automatically, so it only works in the surf function.
+
+<h3>tex3Dbias</h3>
+<mono>float4 tex3Dbias(sampler3D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture with a mip level bias<br/>
+Takes a float4, where xyz is the coordinate and w is added to the automatically picked mip level.
+
+<h3>tex3Dgrad</h3>
+<mono>float4 tex3Dgrad(sampler3D s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>ddx</b>: Rate of change of the surface geometry in the x direction.<br/>
+<b>ddy</b>: Rate of change of the surface geometry in the y direction.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture using explicit derivatives<br/>
+Takes a float3 coordinate and the float3 derivatives of it in window-space x and y.
+
+<h3>tex3Dlod</h3>
+<mono>float4 tex3Dlod(sampler3D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture at a specific mip level<br/>
+Takes a float4, where xyz is the coordinate and w is the mip level. Works in the vert function too.
+
+<h3>tex3Dproj</h3>
+<mono>float4 tex3Dproj(sampler3D s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a 3D texture with a projective divide<br/>
+Takes a float4 and divides xyz by w before sampling.
+
+<h3>texCUBE</h3>
+<mono>float4 texCUBE(samplerCUBE s, float3 t);</mono><br/>
+<mono>float4 texCUBE(samplerCUBE s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap<br/>
+Takes a float3 direction, it does not need to be normalized. The mip level is picked automatically, so it only works in the surf function.
+
+<h3>texCUBEbias</h3>
+<mono>float4 texCUBEbias(samplerCUBE s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap with a mip level bias<br/>
+Takes a float4, where xyz is the direction and w is added to the automatically picked mip level.
+
+<h3>texCUBEgrad</h3>
+<mono>float4 texCUBEgrad(samplerCUBE s, float3 t, float3 ddx, float3 ddy);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>ddx</b>: Rate of change of the surface geometry in the x direction.<br/>
+<b>ddy</b>: Rate of change of the surface geometry in the y direction.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap using explicit derivatives<br/>
+Takes a float3 direction and the float3 derivatives of it in window-space x and y.
+
+<h3>texCUBElod</h3>
+<mono>float4 texCUBElod(samplerCUBE s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap at a specific mip level<br/>
+Takes a float4, where xyz is the direction and w is the mip level. Works in the vert function too.<br/>
+Useful for blurry reflections, by picking a higher mip level for rougher surfaces.
+
+<h3>texCUBEproj</h3>
+<mono>float4 texCUBEproj(samplerCUBE s, float4 t);</mono><br/><br/>
+<b>s</b>: The sampler state.<br/>
+<b>t</b>: The texture coordinate.<br/>
+<b>Return Value</b>: The value of the texture data.<br/><br/>
+samples a cubemap with a projective divide<br/>
+Takes a float4 and divides xyz by w before sampling. Since dividing a direction by a positive number doesn't change where it points, this is rarely useful.
+
 <h3>transpose</h3>
+<mono>float2x2 transpose(float2x2 x);</mono><br/>
+<mono>float3x3 transpose(float3x3 x);</mono><br/>
+<mono>float4x4 transpose(float4x4 x);</mono><br/>
+<mono>float4x3 transpose(float3x4 x);</mono><br/><br/>
+<b>x</b>: The specified matrix.<br/>
+<b>Return Value</b>: The transposed value of the <b>x</b> parameter.<br/><br/>
 returns transpose matrix of a matrix<br/>
 Returns the transpose of the matrix A.
 <h4>Reference implementation</h4>
-transpose for a float4x3 matrix can be implemented like this:<br/><br/>
+transpose for a float3x4 matrix can be implemented like this:<br/><br/>
 <code_c>
 float4x3 transpose(float3x4 A)
 {
@@ -3033,9 +3643,14 @@ float4x3 transpose(float3x4 A)
 }
 </code_c>
 
-<hr/>
 <h3>trunc</h3>
-returns largest integer not greater than a scalar or each vector component.<br/>
+<mono>float trunc(float x);</mono><br/>
+<mono>float2 trunc(float2 x);</mono><br/>
+<mono>float3 trunc(float3 x);</mono><br/>
+<mono>float4 trunc(float4 x);</mono><br/><br/>
+<b>x</b>: The specified input.<br/>
+<b>Return Value</b>: The input value truncated to an integer component.<br/><br/>
+returns the integer part of a scalar or each vector component, rounded toward zero.<br/>
 Returns the integral value nearest to but no larger in magnitude than x.
 <h4>Reference implementation</h4>
 trunc for a float3 vector could be implemented like this.<br/><br/>
@@ -3054,17 +3669,63 @@ float3 trunc(float3 v)
 }
 </code_c>
 
-<hr/>
 <h3>reversebits</h3>
+<mono>uint reversebits(uint value);</mono><br/>
+<mono>uint2 reversebits(uint2 value);</mono><br/>
+<mono>uint3 reversebits(uint3 value);</mono><br/>
+<mono>uint4 reversebits(uint4 value);</mono><br/><br/>
+<b>value</b>: The input value.<br/>
+<b>Return Value</b>: The input value, with the bit order reversed.<br/><br/>
 Reverses the order of the bits, per component.
+<h4>Reference implementation</h4>
+reversebits for a uint could be implemented like this.<br/><br/>
+<code_c>
+uint reversebits(uint x)
+{
+  uint res = 0;
+  for (int i = 0; i < 32; i++) {
+    res = (res << 1) | (x & 1);
+    x >>= 1;
+  }
+  return res;
+}
+</code_c>
 
-<hr/>
 <h3>rcp</h3>
+<mono>float rcp(float x);</mono><br/>
+<mono>float2 rcp(float2 x);</mono><br/>
+<mono>float3 rcp(float3 x);</mono><br/>
+<mono>float4 rcp(float4 x);</mono><br/><br/>
+<b>x</b>: The input value.<br/>
+<b>Return Value</b>: The reciprocal of the <b>x</b> parameter.<br/><br/>
 Calculates a fast, approximate, per-component reciprocal.
+<h4>Reference implementation</h4>
+rcp is an approximation of this:<br/><br/>
+<code_c>
+float rcp(float x)
+{
+  return 1.0 / x;
+}
+</code_c>
 
-<hr/>
 <h3>mad</h3>
+<mono>float mad(float mvalue, float avalue, float bvalue);</mono><br/>
+<mono>float2 mad(float2 mvalue, float2 avalue, float2 bvalue);</mono><br/>
+<mono>float3 mad(float3 mvalue, float3 avalue, float3 bvalue);</mono><br/>
+<mono>float4 mad(float4 mvalue, float4 avalue, float4 bvalue);</mono><br/><br/>
+<b>mvalue</b>: The multiplication value.<br/>
+<b>avalue</b>: The first addition value.<br/>
+<b>bvalue</b>: The second addition value.<br/>
+<b>Return Value</b>: The result of <b>mvalue</b> * <b>avalue</b> + <b>bvalue</b>.<br/><br/>
 Performs an arithmetic multiply/add operation on three values.
+<h4>Reference implementation</h4>
+mad is usually a single instruction, but it is equivalent to:<br/><br/>
+<code_c>
+float mad(float m, float a, float b)
+{
+  return m * a + b;
+}
+</code_c>
 
 
 
@@ -3141,7 +3802,7 @@ Performs an arithmetic multiply/add operation on three values.
     const used = {};
     let list = null;
 
-    document.querySelectorAll("CustomCenter h2, CustomCenter h3").forEach(h =>
+    document.querySelectorAll("CustomCenter h2:not(.no-toc), CustomCenter h3").forEach(h =>
     {
         // make an id from the heading text, e.g. "4.8 Fresnel" -> "4-8-fresnel"
         let id = h.id || h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -3164,7 +3825,6 @@ Performs an arithmetic multiply/add operation on three values.
         }
         else if (list)
         {
-            //if (list.children.length) list.append(" · ");
             list.appendChild(a);
         }
     });
@@ -3182,6 +3842,7 @@ Performs an arithmetic multiply/add operation on three values.
 </script>
 
 
+<!--
     <code>
 
 
@@ -3251,6 +3912,7 @@ Effects
     Flowmap
     
     </pre>
+-->
 
 </CustomCenter>
         
